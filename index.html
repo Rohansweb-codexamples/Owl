@@ -66,21 +66,21 @@ const SERVICE='0000ffe1-0000-1000-8000-00805f9b34fb',WRITE='0000ffe3-0000-1000-8
 let activeMode='full',musicPlaying=false,codeSteps=[],codeRunning=false,approachRunning=false;
 const NOTES={C4:262,D4:294,E4:330,F4:349,G4:392,A4:440,B4:494,C5:523,D5:587,E5:659,F5:698,G5:784,A5:880,B5:988};
 const songs={
- birthday:[['G4',240],['G4',120],['A4',360],['G4',360],['C5',360],['B4',650],['R',130],['G4',240],['G4',120],['A4',360],['G4',360],['D5',360],['C5',650],['R',180],['G4',240],['G4',120],['G5',360],['E5',360],['C5',360],['B4',360],['A4',650],['R',160],['F5',240],['F5',120],['E5',360],['C5',360],['D5',360],['C5',800]],
- jingle:[['E5',260],['E5',260],['E5',520],['R',110],['E5',260],['E5',260],['E5',520],['R',110],['E5',260],['G5',260],['C5',390],['D5',180],['E5',780],['R',150],['F5',260],['F5',260],['F5',390],['F5',260],['F5',260],['E5',260],['E5',260],['E5',180],['E5',180],['D5',260],['D5',260],['E5',260],['D5',520],['G5',650]],
- merry:[['G4',300],['C5',300],['C5',170],['D5',170],['C5',170],['B4',170],['A4',480],['R',110],['A4',300],['D5',300],['D5',170],['E5',170],['D5',170],['C5',170],['B4',480],['R',110],['G4',300],['E5',300],['E5',170],['F5',170],['E5',170],['D5',170],['C5',600]],
- festive:[['C5',180],['E5',180],['G5',420],['R',100],['E5',180],['G5',180],['A5',420],['G5',180],['E5',180],['D5',500],['R',100],['C5',180],['D5',180],['E5',560],['G5',180],['A5',180],['G5',700]]
+ birthday:[['G4',120],['G4',90],['A4',180],['G4',180],['C5',180],['B4',300],['R',70],['G4',120],['G4',90],['A4',180],['G4',180],['D5',180],['C5',300],['R',90],['G4',120],['G4',90],['G5',180],['E5',180],['C5',180],['B4',180],['A4',300],['R',80],['F5',120],['F5',90],['E5',180],['C5',180],['D5',180],['C5',380]],
+ jingle:[['E5',120],['E5',120],['E5',240],['R',70],['E5',120],['E5',120],['E5',240],['R',70],['E5',120],['G5',120],['C5',180],['D5',100],['E5',300],['R',80],['F5',120],['F5',120],['F5',180],['F5',120],['F5',120],['E5',120],['E5',120],['E5',100],['E5',100],['D5',120],['D5',120],['E5',120],['D5',240],['G5',300]],
+ merry:[['G4',180],['C5',180],['C5',100],['D5',100],['C5',100],['B4',100],['A4',260],['R',70],['A4',180],['D5',180],['D5',100],['E5',100],['D5',100],['C5',100],['B4',260],['R',70],['G4',180],['E5',180],['E5',100],['F5',100],['E5',100],['D5',100],['C5',320]],
+ festive:[['C5',100],['E5',100],['G5',220],['R',70],['E5',100],['G5',100],['A5',220],['G5',100],['E5',100],['D5',260],['R',70],['C5',100],['D5',100],['E5',280],['G5',100],['A5',100],['G5',360]]
 };
 async function sendBuzzer(hz,duration){
  if(!connected)throw Error('Connect your mBot first');
- const n=requestId++&255,ms=Math.max(0,Math.min(3000,Math.round(duration)));
+ const n=requestId++&255,ms=Math.max(0,Math.min(500,Math.round(duration)));
  const freq=Math.max(0,Math.min(4000,Math.round(hz)));
  await send([n,2,34,0,freq&255,(freq>>8)&255,ms&255,(ms>>8)&255]);
 }
-async function playTone(note,duration=300){
+async function playTone(note,duration=120){
  const hz=note==='R'?0:(typeof note==='number'?note:(NOTES[note]||440));
  await sendBuzzer(hz,duration);
- await wait(duration+18);
+ await wait(duration+12);
 }
 async function stopMusic(){
  musicPlaying=false;
@@ -108,9 +108,9 @@ function showChooser(){if(codeRunning||approachRunning||musicPlaying)return;$('m
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>showMode(b.dataset.mode)));
 $('modeMenu').addEventListener('click',showChooser);document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',showChooser));
 document.querySelectorAll('[data-song]').forEach(b=>b.addEventListener('click',()=>playSong(b.dataset.song)));
-$('stopMusic').addEventListener('click',stopMusic);$('playDemo').addEventListener('click',()=>playTone('C5',300).catch(e=>$('musicStatus').textContent=e.message));
+$('stopMusic').addEventListener('click',stopMusic);$('playDemo').addEventListener('click',()=>playTone('C5',120).catch(e=>$('musicStatus').textContent=e.message));
 $('piano').innerHTML=['C4','D4','E4','F4','G4','A4','B4'].map(n=>'<button data-note="'+n+'">'+n+'</button>').join('');
-document.querySelectorAll('[data-note]').forEach(b=>b.addEventListener('click',()=>playTone(b.dataset.note,350).catch(e=>$('musicStatus').textContent=e.message)));
+document.querySelectorAll('[data-note]').forEach(b=>b.addEventListener('click',()=>playTone(b.dataset.note,120).catch(e=>$('musicStatus').textContent=e.message)));
 function renderCode(){const box=$('codeList');box.innerHTML='';if(!codeSteps.length){box.innerHTML='<div class="code-step">Your program is empty. Add a block above.</div>';return}codeSteps.forEach((s,i)=>{const row=document.createElement('div');row.className='code-step';const label=document.createElement('span');label.textContent=(i+1)+'. '+s.action+' · '+(s.duration/1000)+'s';const del=document.createElement('button');del.textContent='✕';del.onclick=()=>{codeSteps.splice(i,1);renderCode()};row.append(label,del);box.append(row)})}
 $('addCode').addEventListener('click',()=>{codeSteps.push({action:$('codeAction').value,duration:Number($('codeDuration').value)});renderCode()});
 $('clearCode').addEventListener('click',()=>{codeSteps=[];renderCode();$('codeStatus').textContent='Program cleared.'});
