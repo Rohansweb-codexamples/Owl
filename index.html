@@ -81,11 +81,66 @@ async function readDistance(){if(!connected||!notifyChar)return null;const id=re
 async function refreshDistance(){const d=await readDistance();if(d===null){$('distance').textContent='—';$('sensorState').textContent='SENSOR NOT RESPONDING';$('alert').textContent='No distance reading. Check the ultrasonic sensor is connected to mCore port 3.';$('alert').classList.remove('warning');document.body.classList.remove('obstacle-warning');return} $('distance').textContent=d.toFixed(1);if(d<=18){$('sensorState').textContent='OBSTACLE VERY CLOSE';$('alert').textContent='Obstacle detected nearby · '+d.toFixed(1)+' cm';$('alert').classList.add('warning');document.body.classList.add('obstacle-warning');if(navigator.vibrate)navigator.vibrate(80)}else{$('sensorState').textContent='SENSOR ONLINE';$('alert').textContent='Path looks clear · live distance updating';$('alert').classList.remove('warning');document.body.classList.remove('obstacle-warning')}}
 function pairing(show){$('pairOverlay').classList.toggle('show',show)}
 function pairingState(kind,title,copy,label,tip){$('pairTitle').textContent=title;$('pairCopy').textContent=copy;$('pairStatus').querySelector('span').textContent=label;$('pairTip').textContent=tip||'';$('pairStatus').classList.toggle('success',kind==='success');$('pairOrb').classList.toggle('done',kind==='success');$('pairOrb').textContent=kind==='success'?'✓':'O';$('pairStatus').querySelector('i').style.display=kind==='success'?'none':'block';$('pairCancel').hidden=kind==='success';$('pairClose').hidden=kind==='connecting';$('pairDone').hidden=kind!=='success'}
-async function connect(){if(connected)return;if(!navigator.bluetooth){status('Bluetooth unavailable');log('Use Chrome or Edge over HTTPS to connect with Web Bluetooth.');return}if(!window.isSecureContext){status('HTTPS required');log('Bluetooth requires a secure HTTPS page.');return}try{$('connect').disabled=true;status('Checking saved Bluetooth permission');pairing(true);pairingState('search','Looking for your mBot','OWL is checking whether you have already allowed access to a robot on this browser.','CHECKING PERMISSION','If permission has not been granted before, your browser will show its normal Bluetooth device picker.');let permitted=[];if(typeof navigator.bluetooth.getDevices==='function'){try{permitted=await navigator.bluetooth.getDevices()}catch(e){log('Could not read saved Bluetooth devices: '+e.message)}}const saved=permitted.filter(d=>d&&d.gatt&&(!d.name||/mbot|mcore|makeblock/i.test(d.name)));if(saved.length===1){device=saved[0];log('Using previously permitted device: '+(device.name||'mBot'));}else{pairingState('search','Choose your mBot','Select your mBot in the standard browser Bluetooth picker. OWL will connect as soon as you grant permission.','BROWSER PERMISSION','This is the browser’s secure device picker; websites cannot replace it.');log('Opening browser Bluetooth picker…');device=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SERVICE]})}if(!device?.gatt)throw Error('Selected device does not support Bluetooth LE.');pairingState('connecting','Connecting to '+(device.name||'your mBot'),'Permission is ready. OWL is connecting to the robot and preparing the controls.','CONNECTING…','Keep the robot switched on and nearby.');device.addEventListener('gattserverdisconnected',onDisconnect);status('Connecting…');server=await device.gatt.connect();const svc=await server.getPrimaryService(SERVICE);writeChar=await svc.getCharacteristic(WRITE);notifyChar=await svc.getCharacteristic(NOTIFY);await notifyChar.startNotifications();connected=true;status('Connected',true);$('connect').disabled=true;$('disconnect').disabled=false;$('robotName').textContent=device.name||'mBot connected';$('sensorState').textContent='CHECKING SENSOR…';log('Connected to '+(device.name||'mBot')+'. Checking ultrasonic sensor…');await stopMotors();await refreshDistance();clearInterval(sensorTimer);sensorTimer=setInterval(refreshDistance,650);pairingState('success','You are connected!',(device.name||'Your mBot')+' is ready. Drive using the direction pad.','ROBOT CONNECTED','Your browser permission is saved, so OWL can try this device directly next time.')}catch(e){connected=false;writeChar=null;notifyChar=null;status('Not connected');$('connect').disabled=false;$('disconnect').disabled=true;const cancelled=e?.name==='NotFoundError';pairingState('error',cancelled?'Pairing cancelled':'Could not connect',cancelled?'No robot was selected. Try again whenever you are ready.':(e?.message||'Check that your mBot is switched on and try again.'),'NOT CONNECTED','Tap Connect robot to try again.');$('pairCancel').hidden=false;$('pairCancel').textContent='Close';$('pairClose').hidden=false;log((cancelled?'Pairing cancelled: ':'Connection failed: ')+(e?.message||String(e)));if(device?.gatt?.connected)device.gatt.disconnect()}}
+async function connect(){
+ if(connected)return;
+ if(!navigator.bluetooth){status('Bluetooth unavailable');log('Web Bluetooth is unavailable. Open this page in Chrome or Edge on a supported device.');pairing(true);pairingState('error','Bluetooth is unavailable','This browser or device does not support Web Bluetooth. Use Chrome or Edge on a supported device.','NOT SUPPORTED','');$('pairCancel').hidden=false;$('pairCancel').textContent='Close';return}
+ if(!window.isSecureContext){status('HTTPS required');log('Bluetooth requires a secure HTTPS page.');pairing(true);pairingState('error','Secure connection required','Open the OWL controller using its HTTPS address.','HTTPS REQUIRED','');$('pairCancel').hidden=false;$('pairCancel').textContent='Close';return}
+ $('connect').disabled=true;
+ pairing(true);
+ pairingState('search','Choose your mBot','Chrome will open its Bluetooth device picker. Select your mBot there and allow OWL to connect.','OPENING BLUETOOTH PICKER','The browser picker must be opened directly from your tap. Fullscreen is not required.');
+ status('Choose a device');
+ log('Opening the browser Bluetooth picker…');
+ try{
+  // IMPORTANT: requestDevice must be called before any await so the browser
+  // still recognises the user's tap as the permission gesture.
+  const devicePromise=navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SERVICE]});
+  device=await devicePromise;
+  if(!device||!device.gatt)throw new Error('The selected device does not support Bluetooth LE.');
+  pairingState('connecting','Connecting to '+(device.name||'your mBot'),'Bluetooth permission was granted. OWL is now connecting to the robot.','CONNECTING…','Keep the mBot switched on and nearby.');
+  status('Connecting…');
+  device.removeEventListener('gattserverdisconnected',onDisconnect);
+  device.addEventListener('gattserverdisconnected',onDisconnect);
+  server=await device.gatt.connect();
+  const svc=await server.getPrimaryService(SERVICE);
+  writeChar=await svc.getCharacteristic(WRITE);
+  notifyChar=await svc.getCharacteristic(NOTIFY);
+  await notifyChar.startNotifications();
+  connected=true;
+  status('Connected',true);
+  $('connect').disabled=true;
+  $('disconnect').disabled=false;
+  $('robotName').textContent=device.name||'mBot connected';
+  $('sensorState').textContent='CHECKING SENSOR…';
+  log('Connected to '+(device.name||'mBot')+'. Checking ultrasonic sensor…');
+  await stopMotors();
+  await refreshDistance();
+  clearInterval(sensorTimer);
+  sensorTimer=setInterval(()=>refreshDistance().catch(e=>log('Sensor error: '+e.message)),650);
+  pairingState('success','You are connected!',(device.name||'Your mBot')+' is ready. Drive using the direction pad.','ROBOT CONNECTED','Bluetooth permission is now saved by your browser for this site.');
+ }catch(e){
+  connected=false;writeChar=null;notifyChar=null;
+  status('Not connected');
+  $('connect').disabled=false;
+  $('disconnect').disabled=true;
+  const cancelled=e?.name==='NotFoundError'||e?.name==='AbortError';
+  const detail=e?.message||String(e);
+  let friendly=detail;
+  if(e?.name==='SecurityError')friendly='The browser blocked the Bluetooth request. Make sure this page is open over HTTPS and tap Connect robot again.';
+  else if(e?.name==='NetworkError')friendly='The robot could not be reached. Check that it is switched on, nearby, and not already connected to another device.';
+  else if(e?.name==='NotFoundError')friendly='No device was selected. Open the picker again and choose your mBot.';
+  pairingState('error',cancelled?'No robot selected':'Could not connect',cancelled?'The Bluetooth picker was closed or no device was selected. Tap Retry to open it again.':friendly,'NOT CONNECTED','Tap Retry to open the browser Bluetooth picker again.');
+  $('pairCancel').hidden=false;$('pairCancel').textContent='Close';
+  $('pairClose').hidden=false;
+  $('pairDone').hidden=true;
+  $('pairTip').textContent='If the picker did not appear, check browser Bluetooth permissions and try again.';
+  log((cancelled?'Bluetooth picker closed: ':'Connection failed: ')+detail);
+  if(device?.gatt?.connected)device.gatt.disconnect();
+ }
+}
 function onDisconnect(){clearInterval(sensorTimer);clearInterval(moveTimer);connected=false;writeChar=null;notifyChar=null;activeButton=null;document.querySelectorAll('[data-move]').forEach(b=>b.classList.remove('active'));status('Disconnected');$('connect').disabled=false;$('disconnect').disabled=true;$('distance').textContent='—';$('sensorState').textContent='WAITING FOR ROBOT';$('robotName').textContent='Your mBot, at a glance.';$('alert').textContent='Robot disconnected. Connect again to continue.';$('alert').classList.remove('warning');document.body.classList.remove('obstacle-warning');log('Bluetooth disconnected.')}
 async function disconnect(){await stopMotors();if(device?.gatt?.connected)device.gatt.disconnect();onDisconnect()}
 function emergencyStop(){clearInterval(moveTimer);activeButton=null;document.querySelectorAll('[data-move]').forEach(b=>b.classList.remove('active'));stopMotors();log('Emergency stop pressed. Motors stopped.')}
-$('pairClose').addEventListener('click',()=>pairing(false));$('pairCancel').addEventListener('click',()=>pairing(false));$('pairDone').addEventListener('click',()=>pairing(false));$('pairOverlay').addEventListener('click',e=>{if(e.target===$('pairOverlay'))pairing(false)});$('connect').addEventListener('click',()=>connect());
+$('pairClose').addEventListener('click',()=>pairing(false));$('pairCancel').addEventListener('click',()=>{if(!$('pairDone').hidden||connected){pairing(false);return}if(!$('connect').disabled){connect();return}pairing(false)});$('pairDone').addEventListener('click',()=>pairing(false));$('pairOverlay').addEventListener('click',e=>{if(e.target===$('pairOverlay'))pairing(false)});$('connect').addEventListener('click',()=>connect());
 $('disconnect').addEventListener('click',disconnect);
 $('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){log('Fullscreen unavailable: '+e.message)}});
 $('stop').addEventListener('click',emergencyStop);
