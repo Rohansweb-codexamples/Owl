@@ -28,22 +28,9 @@ select{color:#e0f2e3;background:#102819;border:1px solid var(--line);border-radi
 .piano{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:20px;height:145px}.piano button{background:#f8fafc;color:#0f172a;border:0;border-radius:0 0 10px 10px;font-weight:900;box-shadow:0 5px 0 #94a3b8}.music-note{color:#a8c9af;font-size:12px;line-height:1.5;margin-top:14px}
 .code-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.code-row select,.code-row input{min-width:120px}.code-list{display:flex;flex-direction:column;gap:8px;margin:18px 0;max-height:40vh;overflow:auto}.code-step{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#07190d;border:1px solid #285337;padding:10px 13px;border-radius:12px;font-size:13px}.code-actions{display:flex;gap:10px;flex-wrap:wrap}.code-hint{color:#a8c9af;font-size:12px;line-height:1.5}
 @media(max-width:650px){.mode-grid{grid-template-columns:1fr 1fr}.mode-tile{min-height:125px;padding:13px}.song-grid{grid-template-columns:1fr 1fr}.mode-panel{padding:8px}.mode-panel-inner{padding:14px}.piano{height:110px}}
-</style></head><body>
+body.obstacle-warning{animation:wholeRedPulse .48s ease-in-out infinite alternate;box-shadow:inset 0 0 0 7px #ff244d,inset 0 0 100px #ff173b88}body.obstacle-warning .shell{filter:drop-shadow(0 0 18px #ff174d88)}@keyframes wholeRedPulse{from{background-color:#17040a}to{background-color:#450713}}.phone-mode .desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.phone-mode .side{display:none!important}.phone-mode .exploreactions,.phone-mode .colourrules{display:none!important}@media(max-width:650px){.phone-mode .desk{grid-template-columns:1fr!important;grid-template-rows:minmax(0,1fr) minmax(0,1fr);overflow:auto}.phone-mode .pad{width:min(100%,250px);max-height:28vh}.phone-mode .centercol{min-height:0}.phone-mode .radar{width:min(23vh,145px,55%)}}</style></head><body>
 
-<div class="mode-overlay" id="modeOverlay"><div class="mode-window"><div class="mode-head"><div><h2>Choose your robot mode</h2><p>What would you like Owl to do today?</p></div><div class="logo">O</div></div><div class="mode-grid">
-<button class="mode-tile" data-mode="drive"><div class="mode-icon">🎮</div><strong>Free drive</strong><span>Simple touch controls to drive your mBot around.</span></button>
-<button class="mode-tile" data-mode="code"><div class="mode-icon">🧩</div><strong>Code</strong><span>Build a sequence of robot actions and run your program.</span></button>
-<button class="mode-tile" data-mode="full"><div class="mode-icon">🎛️</div><strong>Full control panel</strong><span>Manual drive, live sensors, explore and obstacle tools.</span></button>
-<button class="mode-tile" data-mode="explore"><div class="mode-icon">🧭</div><strong>Explore</strong><span>Autonomous obstacle-aware exploration.</span></button>
-<button class="mode-tile" data-mode="music"><div class="mode-icon">🎹</div><strong>Musician</strong><span>Play songs and notes through the robot's buzzer.</span></button>
-<button class="mode-tile" data-mode="approach"><div class="mode-icon">🎄</div><strong>Come & play</strong><span>Approach a nearby object carefully, stop, then play a tune.</span></button>
-</div></div></div>
-<div class="mode-panel" id="musicPanel"><div class="mode-panel-inner"><div class="panel-top"><h2>🎹 Owl Musician</h2><button data-back>← MODES</button></div><div class="song-grid">
-<button class="song" data-song="birthday">🎂<strong>Happy Birthday</strong><small>Traditional melody</small></button>
-<button class="song" data-song="jingle">🔔<strong>Jingle Bells</strong><small>Traditional melody</small></button>
-<button class="song" data-song="merry">🎄<strong>We Wish You a Merry Christmas</strong><small>Traditional carol</small></button>
-<button class="song" data-song="festive">✨<strong>Festive celebration</strong><small>Original festive tune</small></button>
-</div><div class="piano" id="piano"></div><div class="music-actions"><button class="primary" id="stopMusic">■ STOP MUSIC</button><button id="playDemo">♪ TEST NOTE</button></div><p class="music-note" id="musicStatus">The mBot 1 has a small buzzer, not a speaker. It plays single notes; it cannot play recorded songs or full piano sounds. "Merry Christmas Everyone" by Shakin' Stevens is copyrighted, so this app offers an original festive tune instead of copying its melody.</p></div></div>
+<div class="mode-overlay" id="modeOverlay"><div class="mode-window"><div class="mode-head"><div><h2>OWL CONTROL</h2><p>Choose your control layout.</p></div><div class="logo">O</div></div><div class="mode-grid"><button class="mode-tile" data-mode="full"><div class="mode-icon">🎛️</div><strong>Full control panel</strong><span>Complete robot controls, live sensor tracker, speed settings and explore tools.</span></button><button class="mode-tile" data-mode="phone"><div class="mode-icon">📱</div><strong>Phone mode</strong><span>Simple remote control and live front-sensor tracker.</span></button></div></div></div>
 <div class="mode-panel" id="codePanel"><div class="mode-panel-inner"><div class="panel-top"><h2>🧩 Code your mBot</h2><button data-back>← MODES</button></div><p class="code-hint">Add simple action blocks to make a program. Connect your robot before running. Keep the program short and test in a clear space.</p><div class="code-row"><select id="codeAction"><option value="forward">Move forward</option><option value="backward">Move backward</option><option value="left">Turn left</option><option value="right">Turn right</option><option value="beep">Play beep</option><option value="wait">Wait</option><option value="stop">Stop</option></select><select id="codeDuration"><option value="300">0.3 seconds</option><option value="600" selected>0.6 seconds</option><option value="1000">1 second</option><option value="1500">1.5 seconds</option></select><button id="addCode">＋ ADD BLOCK</button></div><div class="code-list" id="codeList"><div class="code-step">Your program is empty. Add a block above.</div></div><div class="code-actions"><button class="primary" id="runCode">▶ RUN PROGRAM</button><button id="clearCode">CLEAR</button><button id="stopCode">■ STOP</button></div><p class="code-hint" id="codeStatus">Ready to build.</p></div></div>
 <div class="shell">
 <header><div class="brand"><div class="logo">O</div><div><h1>OWL CONTROL</h1><p>ROBOT NAVIGATION SYSTEM</p></div></div><div class="headright"><div class="status"><i class="dot" id="dot"></i><span id="status">NOT CONNECTED</span></div><button class="connect" id="connect">CONNECT</button><button class="disconnect" id="disconnect" disabled>DISCONNECT</button><button class="disconnect" id="modeMenu">MODES</button><button class="disconnect" id="fullscreen">⛶ FULLSCREEN</button></div></header>
@@ -60,55 +47,16 @@ select{color:#e0f2e3;background:#102819;border:1px solid var(--line);border-radi
 </div>
 <script>
 (()=>{
-const $=id=>document.getElementById(id);let device=null,server=null,writeChar=null,notifyChar=null,connected=false,exploring=false,knocking=false,moveTimer=null,autoTimer=null,sensorTimer=null,requestId=1,turnDirection=1,audioCtx=null,obstacleAlertAt=0,poseX=0,poseY=0,heading=0,lastSensorDistance=null;
+const $=id=>document.getElementById(id);let device=null,server=null,writeChar=null,notifyChar=null,connected=false,exploring=false,knocking=false,sensorReading=false,moveTimer=null,autoTimer=null,sensorTimer=null,requestId=1,turnDirection=1,audioCtx=null,obstacleAlertAt=0,poseX=0,poseY=0,heading=0,lastSensorDistance=null;
 const SERVICE='0000ffe1-0000-1000-8000-00805f9b34fb',WRITE='0000ffe3-0000-1000-8000-00805f9b34fb',NOTIFY='0000ffe2-0000-1000-8000-00805f9b34fb';
 
 let activeMode='full',musicPlaying=false,codeSteps=[],codeRunning=false,approachRunning=false;
-const NOTES={C4:262,D4:294,E4:330,F4:349,G4:392,A4:440,B4:494,C5:523,D5:587,E5:659,F5:698,G5:784,A5:880,B5:988};
-const songs={
- birthday:[['G4',120],['G4',90],['A4',180],['G4',180],['C5',180],['B4',300],['R',70],['G4',120],['G4',90],['A4',180],['G4',180],['D5',180],['C5',300],['R',90],['G4',120],['G4',90],['G5',180],['E5',180],['C5',180],['B4',180],['A4',300],['R',80],['F5',120],['F5',90],['E5',180],['C5',180],['D5',180],['C5',380]],
- jingle:[['E5',120],['E5',120],['E5',240],['R',70],['E5',120],['E5',120],['E5',240],['R',70],['E5',120],['G5',120],['C5',180],['D5',100],['E5',300],['R',80],['F5',120],['F5',120],['F5',180],['F5',120],['F5',120],['E5',120],['E5',120],['E5',100],['E5',100],['D5',120],['D5',120],['E5',120],['D5',240],['G5',300]],
- merry:[['G4',180],['C5',180],['C5',100],['D5',100],['C5',100],['B4',100],['A4',260],['R',70],['A4',180],['D5',180],['D5',100],['E5',100],['D5',100],['C5',100],['B4',260],['R',70],['G4',180],['E5',180],['E5',100],['F5',100],['E5',100],['D5',100],['C5',320]],
- festive:[['C5',100],['E5',100],['G5',220],['R',70],['E5',100],['G5',100],['A5',220],['G5',100],['E5',100],['D5',260],['R',70],['C5',100],['D5',100],['E5',280],['G5',100],['A5',100],['G5',360]]
-};
-async function sendBuzzer(hz,duration){
- if(!connected)throw Error('Connect your mBot first');
- const n=requestId++&255,ms=Math.max(0,Math.min(500,Math.round(duration)));
- const freq=Math.max(0,Math.min(4000,Math.round(hz)));
- await send([n,2,34,0,freq&255,(freq>>8)&255,ms&255,(ms>>8)&255]);
-}
-async function playTone(note,duration=120){
- const hz=note==='R'?0:(typeof note==='number'?note:(NOTES[note]||440));
- await sendBuzzer(hz,duration);
- await wait(duration+12);
-}
-async function stopMusic(){
- musicPlaying=false;
- try{if(connected)await sendBuzzer(0,0)}catch(e){}
- $('musicStatus').textContent='Music stopped.';
-}
-async function playSong(name){
- if(!connected){$('musicStatus').textContent='Connect your mBot first, then choose a song.';return}
- if(musicPlaying)await stopMusic();
- musicPlaying=true;
- const seq=songs[name]||songs.festive;
- $('musicStatus').textContent='Playing '+name+' with varied notes, rhythm and rests…';
- try{
-  for(const [note,dur] of seq){
-   if(!musicPlaying)break;
-   await playTone(note,dur);
-  }
- }catch(e){$('musicStatus').textContent='Playback stopped: '+e.message}
- musicPlaying=false;
- if(name==='festive')$('musicStatus').textContent='Finished the original festive tune.';
- else $('musicStatus').textContent='Finished playing '+name+'.';
-}
-function showMode(mode){activeMode=mode;$('modeOverlay').classList.add('hidden');$('musicPanel').classList.toggle('active',mode==='music');$('codePanel').classList.toggle('active',mode==='code');document.querySelector('.shell').style.display=(mode==='music'||mode==='code')?'none':'grid';document.querySelector('.desk').style.display='grid';document.querySelector('.drivecard').style.display=(mode==='drive'||mode==='full')?'flex':'none';document.querySelector('.centercol').style.display=(mode==='explore'||mode==='full'||mode==='approach')?'grid':'none';document.querySelector('.side').style.display=(mode==='full')?'flex':'none';document.querySelector('.desk').style.gridTemplateColumns=mode==='full'?'minmax(270px,.9fr) minmax(340px,1.2fr) minmax(245px,.8fr)':'minmax(0,1fr)';if(mode==='approach'){approachAndPlay()}if(mode==='explore')$('exploreTitle').textContent='Explore mode ready';}
-function showChooser(){if(codeRunning||approachRunning||musicPlaying)return;$('musicPanel').classList.remove('active');$('codePanel').classList.remove('active');document.querySelector('.shell').style.display='grid';$('modeOverlay').classList.remove('hidden')}
+function showMode(mode){activeMode=mode;$('modeOverlay').classList.add('hidden');document.body.classList.toggle('phone-mode',mode==='phone');document.querySelector('.shell').style.display='grid';document.querySelector('.desk').style.display='grid';document.querySelector('.drivecard').style.display='flex';document.querySelector('.centercol').style.display='grid';document.querySelector('.side').style.display=mode==='full'?'flex':'none';document.querySelector('.desk').style.gridTemplateColumns=mode==='phone'?'minmax(0,1fr) minmax(0,1fr)':'minmax(270px,.9fr) minmax(340px,1.2fr) minmax(245px,.8fr)';$('exploreTitle').textContent=mode==='phone'?'Live front tracker':'Ready to explore';$('exploreText').textContent=mode==='phone'?'Live ultrasonic distance and heading view. This is a front-distance tracker, not room-wide positioning.':'The robot will move forward, check its front sensor and turn on the spot when something is in the way.'}
+function showChooser(){$('modeOverlay').classList.remove('hidden')}
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>showMode(b.dataset.mode)));
 $('modeMenu').addEventListener('click',showChooser);document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',showChooser));
-document.querySelectorAll('[data-song]').forEach(b=>b.addEventListener('click',()=>playSong(b.dataset.song)));
-$('stopMusic').addEventListener('click',stopMusic);$('playDemo').addEventListener('click',()=>playTone('C5',120).catch(e=>$('musicStatus').textContent=e.message));
+
+
 $('piano').innerHTML=['C4','D4','E4','F4','G4','A4','B4'].map(n=>'<button data-note="'+n+'">'+n+'</button>').join('');
 document.querySelectorAll('[data-note]').forEach(b=>b.addEventListener('click',()=>playTone(b.dataset.note,120).catch(e=>$('musicStatus').textContent=e.message)));
 function renderCode(){const box=$('codeList');box.innerHTML='';if(!codeSteps.length){box.innerHTML='<div class="code-step">Your program is empty. Add a block above.</div>';return}codeSteps.forEach((s,i)=>{const row=document.createElement('div');row.className='code-step';const label=document.createElement('span');label.textContent=(i+1)+'. '+s.action+' · '+(s.duration/1000)+'s';const del=document.createElement('button');del.textContent='✕';del.onclick=()=>{codeSteps.splice(i,1);renderCode()};row.append(label,del);box.append(row)})}
@@ -116,12 +64,11 @@ $('addCode').addEventListener('click',()=>{codeSteps.push({action:$('codeAction'
 $('clearCode').addEventListener('click',()=>{codeSteps=[];renderCode();$('codeStatus').textContent='Program cleared.'});
 $('stopCode').addEventListener('click',async()=>{codeRunning=false;await stopMotors();$('codeStatus').textContent='Stopped.'});
 $('runCode').addEventListener('click',async()=>{if(!connected){$('codeStatus').textContent='Connect your mBot first.';return}if(codeRunning||!codeSteps.length)return;codeRunning=true;$('codeStatus').textContent='Running program…';try{for(const s of [...codeSteps]){if(!codeRunning)break;const p=speed();if(s.action==='forward')await motors(-p,p);else if(s.action==='backward')await motors(p,-p);else if(s.action==='left')await motors(-p,-p);else if(s.action==='right')await motors(p,p);else if(s.action==='beep'){await stopMotors();await playTone('C5',s.duration)}else if(s.action==='stop')await stopMotors();else await stopMotors();if(s.action!=='beep')await wait(s.duration);await stopMotors()}$('codeStatus').textContent=codeRunning?'Program complete.':'Program stopped.'}catch(e){$('codeStatus').textContent='Program error: '+e.message}finally{codeRunning=false;await stopMotors()}});
-async function approachAndPlay(){if(!connected||!notifyChar){$('modeOverlay').classList.remove('hidden');$('musicStatus').textContent='Connect the mBot and ensure the ultrasonic sensor is working first.';return}if(approachRunning)return;approachRunning=true;const title=$('exploreTitle'),desc=$('exploreText');try{title.textContent='Approaching carefully';desc.textContent='The front sensor detects an object, not a person. Stand in front only if you want to be the target.';let d=await refreshDistance();if(d===null||d>90){title.textContent='Nothing detected';desc.textContent='No object detected within 90 cm. The robot will not move.';return}const start=Date.now();while(approachRunning&&d>38&&Date.now()-start<2200){await motors(-Math.min(speed(),110),Math.min(speed(),110));await wait(180);d=await refreshDistance();if(d===null)break}await stopMotors();if(d===null){title.textContent='Sensor uncertain — stopped';return}title.textContent='Here I am!';desc.textContent='Stopped at a distance. Playing a festive tune.';await playSong('festive')}catch(e){log('Come & play stopped: '+e.message)}finally{approachRunning=false;await stopMotors()}}
-
 function alertObstacle(d){const now=Date.now();$('alertbar').classList.add('danger');$('exploreTitle').textContent='OBSTACLE AHEAD';$('explorecard').classList.add('obstacle-alert');$('alertText').textContent='OBSTACLE AHEAD'+(d===null?' · SENSOR UNCERTAIN':' · '+d.toFixed(0)+' CM')+' · STOPPED';if(now-obstacleAlertAt>1800){obstacleAlertAt=now;try{if(navigator.vibrate)navigator.vibrate([180,90,180]);if(audioCtx){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=880;g.gain.value=.12;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.22)}}catch(e){}}}function clearObstacleAlert(){$('alertbar').classList.remove('danger');$('explorecard').classList.remove('obstacle-alert');$('alertText').textContent='SENSOR ACTIVE · PATH CLEAR'}function log(s){$('log').textContent=new Date().toLocaleTimeString()+'  '+s+'\n'+$('log').textContent.slice(0,380)}
 function status(s,on=false){$('status').textContent=s.toUpperCase();$('dot').classList.toggle('on',on)}
 function updateMap(d){
  lastSensorDistance=d;
+ if(d!==null&&d<=18){if(!document.body.classList.contains('obstacle-warning')){document.body.classList.add('obstacle-warning');$('alertText').textContent='OBSTACLE VERY CLOSE · '+d.toFixed(0)+' CM';$('alertbar').classList.add('danger');try{if(navigator.vibrate)navigator.vibrate([220,90,220])}catch(e){}}}else if(d!==null&&d>26){document.body.classList.remove('obstacle-warning');if(!exploring){$('alertbar').classList.remove('danger');$('alertText').textContent='SENSOR ACTIVE · PATH CLEAR'}}
  const marker=$('obstacle'),bot=$('mapBot');
  if(d===null){$('mapReading').textContent='LIVE SENSOR · NO DATA';marker.classList.remove('show');$('distance').textContent='—';$('sensorState').textContent='Sensor not responding';return}
  $('mapReading').textContent='LIVE SENSOR · '+d.toFixed(1)+' CM';
@@ -142,7 +89,7 @@ function estimateMove(direction){
  else if(direction==='right')heading=(heading+12)%360;
  $('mapPosition').textContent='MOVE EST. · X '+poseX.toFixed(1)+' / Y '+poseY.toFixed(1);
 }
-function startLiveSensor(){clearInterval(sensorTimer);sensorTimer=setInterval(async()=>{if(!connected||exploring||knocking)return;const d=await refreshDistance();updateMap(d);},550)}
+function startLiveSensor(){clearInterval(sensorTimer);sensorTimer=setInterval(async()=>{if(!connected||exploring||knocking||sensorReading)return;sensorReading=true;try{const d=await refreshDistance();updateMap(d)}finally{sensorReading=false}},850)}
 
 function packet(bytes){return new Uint8Array([0xff,0x55,bytes.length,...bytes])}
 async function send(bytes){if(!writeChar||!connected)throw Error('Robot is not connected');await writeChar.writeValue(packet(bytes))}
@@ -155,7 +102,7 @@ async function drive(direction){if(!connected||exploring||knocking)return;estima
 async function readDistance(){if(!connected||!notifyChar)return null;const id=requestId++&255;return new Promise(async resolve=>{let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timeout);notifyChar.removeEventListener('characteristicvaluechanged',handler);resolve(v)};const timeout=setTimeout(()=>finish(null),650);const handler=e=>{const a=new Uint8Array(e.target.value.buffer,e.target.value.byteOffset,e.target.value.byteLength);for(let i=0;i+8<=a.length;i++){if(a[i]===0xff&&a[i+1]===0x55&&a[i+2]===id&&a[i+3]===2){const v=new DataView(a.buffer,a.byteOffset+i+4,4).getFloat32(0,true);finish(Number.isFinite(v)&&v>=0&&v<500?v:null);return}}};notifyChar.addEventListener('characteristicvaluechanged',handler);try{await send([id,1,1,3])}catch(e){finish(null)}})}
 async function refreshDistance(){try{const d=await readDistance();updateMap(d);return d}catch(e){updateMap(null);return null}}
 async function connect(){if($('model').value==='mbot2'){log('mBot2 CyberPi support is not available in this build yet.');return}if(!navigator.bluetooth){log('Web Bluetooth unavailable. Open this page in Chrome or Edge over HTTPS.');return}try{status('Searching');$('connect').disabled=true;device=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'Makeblock'}],optionalServices:[SERVICE]});device.addEventListener('gattserverdisconnected',onDisconnect);server=await device.gatt.connect();const svc=await server.getPrimaryService(SERVICE);writeChar=await svc.getCharacteristic(WRITE);try{notifyChar=await svc.getCharacteristic(NOTIFY);await notifyChar.startNotifications()}catch(e){notifyChar=null;log('Ultrasonic sensor notifications unavailable.')}connected=true;poseX=0;poseY=0;heading=0;status('Connected',true);$('connect').disabled=true;$('disconnect').disabled=false;$('explore').disabled=!notifyChar;$('knockdown').disabled=!notifyChar;$('sensorState').textContent=notifyChar?'Checking sensor…':'No sensor';$('robotName').textContent=device.name||'mBot 1';log('Bluetooth connected. Checking ultrasonic sensor on mCore port 3…');await stopMotors();const initialDistance=await refreshDistance();if(initialDistance===null){$('sensorState').textContent='No sensor response';$('explore').disabled=true;$('knockdown').disabled=true;log('No ultrasonic response. Check sensor cable/port 3 and mCore firmware.')}else{$('sensorState').textContent='Ultrasonic ready';$('explore').disabled=false;$('knockdown').disabled=false;log('Ultrasonic sensor responding: '+initialDistance.toFixed(1)+' cm. Live sensor view started.');startLiveSensor()}}catch(e){status('Not connected');$('connect').disabled=false;log('Connection failed: '+e.message)}}
-function onDisconnect(){clearInterval(sensorTimer);connected=false;exploring=false;knocking=false;clearTimeout(autoTimer);clearInterval(moveTimer);writeChar=null;notifyChar=null;status('Disconnected');$('connect').disabled=false;$('disconnect').disabled=true;$('explore').disabled=true;$('knockdown').disabled=true;$('stopExplore').disabled=true;$('modeLabel').textContent='STANDBY';$('exploreTitle').textContent='Ready to explore';log('Bluetooth disconnected.')}
+function onDisconnect(){clearInterval(sensorTimer);document.body.classList.remove('obstacle-warning');connected=false;exploring=false;knocking=false;clearTimeout(autoTimer);clearInterval(moveTimer);writeChar=null;notifyChar=null;status('Disconnected');$('connect').disabled=false;$('disconnect').disabled=true;$('explore').disabled=true;$('knockdown').disabled=true;$('stopExplore').disabled=true;$('modeLabel').textContent='STANDBY';$('exploreTitle').textContent='Ready to explore';log('Bluetooth disconnected.')}
 async function disconnect(){await stopMotors();if(device?.gatt?.connected)device.gatt.disconnect();onDisconnect()}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function rotateAndCheck(){const turn=turnDirection;turnDirection*=-1;estimateMove(turn>0?'right':'left');await motors(turn*speed(),turn*speed());$('exploreTitle').textContent='Scanning for a clear route';$('exploreText').textContent='Turning in place. Repeated clear readings are required before moving.';await wait(560);await stopMotors();await wait(180);let clear=0,last=null;for(let i=0;i<3&&exploring;i++){last=await refreshDistance();if(last!==null&&last>45)clear++;else clear=0;if(clear>=2)return last;await wait(180)}return null}
