@@ -58,7 +58,7 @@ async function startKnockdown(){
  if(!connected||!notifyChar||exploring||knocking)return;
  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume()}catch(e){}
  knocking=true;$('explore').disabled=true;$('knockdown').disabled=true;$('stopExplore').disabled=false;
- $('modeLabel').textContent='KNOCKDOWN';$('exploreTitle').textContent='Looking for an object';$('exploreText').textContent='Moves slowly towards an object in front, gives one gentle nudge, then checks and stops.';
+ $('modeLabel').textContent='KNOCKDOWN';$('exploreTitle').textContent='Looking for an object';$('exploreText').textContent='Approaches in powered bursts, gives one short nudge, then checks and stops.';
  log('Knockdown mode started. Use only lightweight, safe objects on a clear floor.');
  try{
   let d=null,steps=0;
@@ -69,15 +69,15 @@ async function startKnockdown(){
    if(d<=13)break;
    if(d>55){await stopMotors();$('exploreTitle').textContent='Nothing in the way';$('exploreText').textContent='No nearby object detected. The robot has stopped.';log('Nothing detected in front. Staying stopped.');return}
    clearObstacleAlert();$('exploreTitle').textContent='Approaching slowly';$('exploreText').textContent='Object detected '+d.toFixed(0)+' cm ahead. Moving in short, slow bursts.';
-   await motors(-Math.min(75,speed()),Math.min(75,speed()));await wait(100);await stopMotors();await wait(100);steps++;
+   const approachPower=Math.max(115,Math.min(135,speed()));log('Approach motor command: '+approachPower+' power.');await motors(-approachPower,approachPower);await wait(180);await stopMotors();await wait(180);steps++;
   }
   if(!knocking)return;
   d=await refreshDistance();
   if(d===null){log('Knockdown stopped: sensor reading unavailable.');return}
   if(d>55){$('exploreTitle').textContent='Nothing in the way';$('exploreText').textContent='The path is clear, so the robot has stopped.';return}
-  $('exploreTitle').textContent='Object ahead — gentle nudge';$('exploreText').textContent='Applying one brief, low-power nudge, then checking again.';
+  $('exploreTitle').textContent='Object ahead — gentle nudge';$('exploreText').textContent='Applying one firmer, short nudge, then checking again.';
   alertObstacle(d);
-  await motors(-Math.min(65,speed()),Math.min(65,speed()));await wait(130);await stopMotors();await wait(350);
+  const nudgePower=Math.max(135,Math.min(155,speed()));log('Nudge motor command: '+nudgePower+' power for 220 ms.');await motors(-nudgePower,nudgePower);await wait(220);await stopMotors();await wait(400);
   if(!knocking)return;
   const after=await refreshDistance();
   if(after===null){$('exploreTitle').textContent='Stopped — sensor uncertain';$('exploreText').textContent='Could not verify the object moved. Robot remains stopped.';log('Post-nudge sensor check failed.');return}
