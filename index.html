@@ -100,8 +100,7 @@ if(phoneQuery.addEventListener)phoneQuery.addEventListener('change',applyDeviceM
 $('modeMenu').addEventListener('click',showChooser);document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',showChooser));
 
 
-$('piano').innerHTML=['C4','D4','E4','F4','G4','A4','B4'].map(n=>'<button data-note="'+n+'">'+n+'</button>').join('');
-document.querySelectorAll('[data-note]').forEach(b=>b.addEventListener('click',()=>playTone(b.dataset.note,120).catch(e=>$('musicStatus').textContent=e.message)));
+// Music controls were removed; do not initialise the old piano UI.
 function renderCode(){const box=$('codeList');box.innerHTML='';if(!codeSteps.length){box.innerHTML='<div class="code-step">Your program is empty. Add a block above.</div>';return}codeSteps.forEach((s,i)=>{const row=document.createElement('div');row.className='code-step';const label=document.createElement('span');label.textContent=(i+1)+'. '+s.action+' · '+(s.duration/1000)+'s';const del=document.createElement('button');del.textContent='✕';del.onclick=()=>{codeSteps.splice(i,1);renderCode()};row.append(label,del);box.append(row)})}
 $('addCode').addEventListener('click',()=>{codeSteps.push({action:$('codeAction').value,duration:Number($('codeDuration').value)});renderCode()});
 $('clearCode').addEventListener('click',()=>{codeSteps=[];renderCode();$('codeStatus').textContent='Program cleared.'});
