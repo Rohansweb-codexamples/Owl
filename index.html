@@ -156,9 +156,8 @@ body.obstacle-warning{animation:wholeRedPulse .48s ease-in-out infinite alternat
 @media(max-width:760px){.setup-card{padding:14px}.escape-grid{gap:3px;padding:5px;width:min(100%,min(72vw,42vh))}.setup-footer{align-items:stretch;flex-direction:column}.setup-footer button{width:100%}.game-live .live-grid{width:min(100%,min(65vw,30vh))}}
 .barcode-card{max-width:560px}.barcode-preview{position:relative;width:min(100%,420px);aspect-ratio:4/3;margin:16px auto;background:#020805;border:2px solid #315b3a;border-radius:18px;overflow:hidden;display:grid;place-items:center}.barcode-preview video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}#barcodePlaceholder{position:absolute;color:#a7c7ae;font-size:12px;font-weight:900;letter-spacing:.12em}.barcode-status{padding:12px;border-radius:12px;background:#3f171d;color:#fecaca;font-weight:850;font-size:12px}.barcode-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.barcode-actions button,.barcode-continue{border:0;border-radius:12px;padding:13px 10px;font-weight:900;background:#245c35;color:#ecfdf5}.barcode-actions button:disabled{opacity:.4}.barcode-actions button+button{background:#26352b;color:#e5e7eb;border:1px solid #47604c}.barcode-saved{padding:11px;border-radius:12px;background:#651321;color:#fff;font-weight:950;font-size:12px;margin:8px 0}.barcode-saved.green{background:#14532d;color:#bbf7d0}.barcode-continue{width:100%;background:linear-gradient(135deg,#4ade80,#15803d);color:#052e16}.barcode-continue:disabled{opacity:.35}.robot-green{background:linear-gradient(145deg,#86efac,#16a34a)!important;box-shadow:0 0 32px #22c55e!important;color:#052e16!important}@media(max-width:600px){.barcode-card{padding:14px}.barcode-preview{width:100%;aspect-ratio:4/3}.barcode-actions button{font-size:11px}}.robotIndicator{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border-radius:999px;background:#641b25;color:#fecaca;font-size:11px;font-weight:900}.robotIndicator:before{content:"";width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 10px #ef4444}.robotIndicator.green{background:#14532d;color:#bbf7d0}.robotIndicator.green:before{background:#4ade80;box-shadow:0 0 12px #4ade80}</style></head><body>
 
-<div class="mode-overlay" id="modeOverlay"><div class="mode-window"><div class="mode-head"><div><h2>OWL CONTROL</h2><p>Choose a control layout or launch a mission.</p></div><div class="logo">O</div></div><div class="mode-grid"><button class="mode-tile" data-mode="full"><div class="mode-icon">🎛️</div><strong>Full control panel</strong><span>Complete robot controls, live sensor tracker, speed settings and explore tools.</span></button><button class="mode-tile" data-mode="phone"><div class="mode-icon">📱</div><strong>Phone mode</strong><span>Simple remote control and live front-sensor tracker.</span></button><button class="mode-tile" data-mode="game"><div class="mode-icon">🚨</div><strong>Prison Escape</strong><span>Disable the alarm, push through the door, escape and secure the door.</span></button></div></div></div>
-<div class="prison-game" id="prisonGame"><div class="game-top"><button id="gameBack">← CONTROL MODES</button><div><b>PRISON ESCAPE</b><small>OWL ROBOT MISSION</small></div><span class="game-status" id="gameStatus">ALARM ACTIVE</span></div><div class="game-setup" id="gameSetup"><div class="setup-card barcode-card"><div class="setup-kicker">PRISON ESCAPE · SECURITY SCAN</div><h1>Scan the alarm barcode</h1><p>Use this tablet’s <b>front camera</b> to scan the barcode <b>BN - 00000011</b>. A successful scan saves the unlock on this tablet and turns the robot indicator green.</p><div class="barcode-preview"><video id="barcodeVideo" autoplay muted playsinline></video><div id="barcodePlaceholder">FRONT CAMERA READY</div></div><div class="barcode-status" id="barcodeStatus">Barcode required: BN - 00000011</div><div class="barcode-actions"><button id="startBarcodeScan">START FRONT CAMERA SCANNER</button><button id="stopBarcodeScan" disabled>STOP CAMERA</button></div><div class="barcode-saved" id="barcodeSaved">ALARM ACTIVE · ROBOT INDICATOR RED</div><div class="robotIndicator" id="robotIndicator">ROBOT RED</div><button class="barcode-continue" id="startMappedGame" disabled>CONTINUE TO MISSION →</button></div></div><div class="game-layout" id="gameLayout" style="display:none"><section class="game-scene game-live"><div class="live-mark"><span class="live-dot"></span> REAL-WORLD PRISON SETUP</div><div class="escape-grid live-grid" id="liveGrid" aria-label="Live prison escape grid"></div><div class="grid-legend"><span>● ROBOT</span><span>◆ ALARM POINT</span></div><h2>Prison Escape</h2><p>Follow the grid to the alarm-disable point you marked in setup.</p><div class="game-distance" id="gameDistance">CONNECT ROBOT TO BEGIN</div></section><section class="game-mission"><div class="mission-progress"><span id="missionStep">MISSION 1 OF 4</span><div><i id="missionBar"></i></div></div><h2 id="missionTitle">Disable the alarm</h2><p id="missionText">Drive close to the red alarm target. Confirm the target only when the robot is within 3 cm. The standard mBot sensor cannot identify colour, so this step uses close-range confirmation.</p><div class="game-actions"><button class="game-primary" id="gameCheck">CHECK DISTANCE</button><button class="game-primary" id="gameWhiteScan" style="display:none">SCAN FOR WHITE PAPER</button><button id="gameConfirm">CONFIRM TARGET</button><button id="gamePush">PUSH DOOR</button><button id="gameLock">LOCK DOOR</button><button id="gameStop">STOP ROBOT</button></div><div class="game-drive"><button data-game-move="forward">↑</button><div><button data-game-move="left">←</button><button data-game-move="backward">↓</button><button data-game-move="right">→</button></div></div><p class="game-note" id="gameNote">Bluetooth control needs a connected mBot. Door opening and locking are represented in the mission unless you add a suitable physical actuator.</p></section></div></div>
-<div class="mode-panel" id="codePanel"><div class="mode-panel-inner"><div class="panel-top"><h2>🧩 Code your mBot</h2><button data-back>← MODES</button></div><p class="code-hint">Add simple action blocks to make a program. Connect your robot before running. Keep the program short and test in a clear space.</p><div class="code-row"><select id="codeAction"><option value="forward">Move forward</option><option value="backward">Move backward</option><option value="left">Turn left</option><option value="right">Turn right</option><option value="beep">Play beep</option><option value="wait">Wait</option><option value="stop">Stop</option></select><select id="codeDuration"><option value="300">0.3 seconds</option><option value="600" selected>0.6 seconds</option><option value="1000">1 second</option><option value="1500">1.5 seconds</option></select><button id="addCode">＋ ADD BLOCK</button></div><div class="code-list" id="codeList"><div class="code-step">Your program is empty. Add a block above.</div></div><div class="code-actions"><button class="primary" id="runCode">▶ RUN PROGRAM</button><button id="clearCode">CLEAR</button><button id="stopCode">■ STOP</button></div><p class="code-hint" id="codeStatus">Ready to build.</p></div></div>
+<div class="mode-overlay" id="modeOverlay"><div class="mode-window"><div class="mode-head"><div><h2>OWL CONTROL</h2><p>Choose a control layout or open the alarm scanner.</p></div><div class="logo">O</div></div><div class="mode-grid"><button class="mode-tile" data-mode="full"><div class="mode-icon">🎛️</div><strong>Full control panel</strong><span>Complete robot controls, live sensor tracker, speed settings and explore tools.</span></button><button class="mode-tile" data-mode="phone"><div class="mode-icon">📱</div><strong>Phone mode</strong><span>Simple remote control and live front-sensor tracker.</span></button><button class="mode-tile" data-mode="security"><div class="mode-icon">▦</div><strong>Alarm barcode scanner</strong><span>Scan BN - 00000011 to save the alarm unlock on this tablet.</span></button></div></div></div>
+<div class="prison-game" id="prisonGame"><div class="game-top"><button id="gameBack">← CONTROL MODES</button><div><b>OWL SECURITY</b><small>ALARM BARCODE SCANNER</small></div><span class="game-status" id="gameStatus">ALARM ACTIVE</span></div><div class="game-setup" id="gameSetup"><div class="setup-card barcode-card"><div class="setup-kicker">OWL SECURITY · BARCODE SCAN</div><h1>Scan the alarm barcode</h1><p>Use this tablet’s <b>front camera</b> to scan <b>BN - 00000011</b>. A successful scan saves the unlock on this tablet and turns the robot indicator green.</p><div class="barcode-preview"><video id="barcodeVideo" autoplay muted playsinline></video><div id="barcodePlaceholder">FRONT CAMERA READY</div></div><div class="barcode-status" id="barcodeStatus">Barcode required: BN - 00000011</div><div class="barcode-actions"><button id="startBarcodeScan">START FRONT CAMERA SCANNER</button><button id="stopBarcodeScan" disabled>STOP CAMERA</button></div><div class="barcode-saved" id="barcodeSaved">ALARM ACTIVE · ROBOT INDICATOR RED</div><div class="robotIndicator" id="robotIndicator">ROBOT RED</div></div></div></div><div class="mode-panel" id="codePanel"><div class="mode-panel-inner"><div class="panel-top"><h2>🧩 Code your mBot</h2><button data-back>← MODES</button></div><p class="code-hint">Add simple action blocks to make a program. Connect your robot before running. Keep the program short and test in a clear space.</p><div class="code-row"><select id="codeAction"><option value="forward">Move forward</option><option value="backward">Move backward</option><option value="left">Turn left</option><option value="right">Turn right</option><option value="beep">Play beep</option><option value="wait">Wait</option><option value="stop">Stop</option></select><select id="codeDuration"><option value="300">0.3 seconds</option><option value="600" selected>0.6 seconds</option><option value="1000">1 second</option><option value="1500">1.5 seconds</option></select><button id="addCode">＋ ADD BLOCK</button></div><div class="code-list" id="codeList"><div class="code-step">Your program is empty. Add a block above.</div></div><div class="code-actions"><button class="primary" id="runCode">▶ RUN PROGRAM</button><button id="clearCode">CLEAR</button><button id="stopCode">■ STOP</button></div><p class="code-hint" id="codeStatus">Ready to build.</p></div></div>
 <div class="shell">
 <header><div class="brand"><div class="logo">O</div><div><h1>OWL CONTROL</h1><p>ROBOT NAVIGATION SYSTEM</p></div></div><div class="headright"><div class="status"><i class="dot" id="dot"></i><span id="status">NOT CONNECTED</span></div><button class="connect" id="connect">CONNECT</button><button class="disconnect" id="disconnect" disabled>DISCONNECT</button><button class="disconnect" id="modeMenu">MODES</button><button class="disconnect" id="dualWindow">2 SCREENS</button><button class="disconnect" id="fullscreen">⛶ FULLSCREEN</button></div></header>
 <div class="desk">
@@ -178,7 +177,7 @@ const $=id=>document.getElementById(id);let device=null,server=null,writeChar=nu
 const SERVICE='0000ffe1-0000-1000-8000-00805f9b34fb',WRITE='0000ffe3-0000-1000-8000-00805f9b34fb',NOTIFY='0000ffe2-0000-1000-8000-00805f9b34fb';
 
 let activeMode='full',alarmEnabled=true,musicPlaying=false,codeSteps=[],codeRunning=false,approachRunning=false;
-function showMode(mode){if(mode==='game'&&gameStage>=4){gameStage=0;$('gameDoor').classList.remove('open');$('gameTarget').style.opacity='1'}const phoneDevice=window.matchMedia('(max-width:650px)').matches;if(phoneDevice&&mode!=='game')mode='phone';activeMode=mode;$('modeOverlay').classList.add('hidden');$('prisonGame').style.display=mode==='game'?'block':'none';document.querySelector('.shell').style.display=mode==='game'?'none':'grid';if(mode==='game'){$('gameSetup').classList.remove('hidden');$('gameLayout').style.display='none';updateBarcodeState();document.body.classList.remove('phone-mode');updateGameUI();return}document.body.classList.toggle('phone-mode',mode==='phone');document.querySelector('.desk').style.display='grid';document.querySelector('.drivecard').style.display='flex';document.querySelector('.centercol').style.display='grid';document.querySelector('.side').style.display=mode==='full'?'flex':'none';document.querySelector('.desk').style.gridTemplateColumns=mode==='phone'?'minmax(0,1fr)':'minmax(270px,.9fr) minmax(340px,1.2fr) minmax(245px,.8fr)';$('exploreTitle').textContent=mode==='phone'?'Live front tracker':'Ready to explore';$('exploreText').textContent=mode==='phone'?'Front distance sensor':'The robot will move forward, check its front sensor and turn on the spot when something is in the way.'}
+function showMode(mode){const phoneDevice=window.matchMedia('(max-width:650px)').matches;if(phoneDevice&&mode!=='security')mode='phone';activeMode=mode;$('modeOverlay').classList.add('hidden');$('prisonGame').style.display=mode==='security'?'block':'none';document.querySelector('.shell').style.display=mode==='security'?'none':'grid';if(mode==='security'){updateBarcodeState();document.body.classList.remove('phone-mode');return}document.body.classList.toggle('phone-mode',mode==='phone');document.querySelector('.desk').style.display='grid';document.querySelector('.drivecard').style.display='flex';document.querySelector('.centercol').style.display='grid';document.querySelector('.side').style.display=mode==='full'?'flex':'none';document.querySelector('.desk').style.gridTemplateColumns=mode==='phone'?'minmax(0,1fr)':'minmax(270px,.9fr) minmax(340px,1.2fr) minmax(245px,.8fr)';$('exploreTitle').textContent=mode==='phone'?'Live front tracker':'Ready to explore';$('exploreText').textContent=mode==='phone'?'Front distance sensor':'The robot will move forward, check its front sensor and turn on the spot when something is in the way.'}
 let trackerWindow=null,trackerSyncTimer=null;
 function openDualWindow(){
  if(window.matchMedia('(max-width:650px)').matches){log('Second-screen mode is available on desktop and tablets.');return}
@@ -206,7 +205,7 @@ function closeDualWindow(){
  trackerWindow=null;
 }
 $('dualWindow').addEventListener('click',openDualWindow);
-function showChooser(){$('gameSetup').classList.add('hidden');$('gameLayout').style.display='none';$('prisonGame').style.display='none';document.querySelector('.shell').style.display='grid';$('modeOverlay').classList.remove('hidden')}
+function showChooser(){stopBarcodeCamera();$('prisonGame').style.display='none';document.querySelector('.shell').style.display='grid';$('modeOverlay').classList.remove('hidden')}
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>showMode(b.dataset.mode)));
 // Phones are locked to Phone Mode in both orientations. Tablets and desktops can choose either layout.
 const phoneQuery=window.matchMedia('(max-width:650px)');
@@ -218,113 +217,15 @@ $('modeMenu').addEventListener('click',showChooser);document.querySelectorAll('[
 
 // Music controls were removed; do not initialise the old piano UI.
 
-let gameStage=0,gameDistance=null,gameMoveTimer=null,whiteScanTimer=null,whiteScanActive=false,whiteHits=0,lastLineValue=null;
 const ALARM_BARCODE='BN00000011';
 let barcodeStream=null,barcodeFrame=null,barcodeDetector=null,alarmBarcodeSaved=localStorage.getItem('owl_alarm_barcode')===ALARM_BARCODE;
-function updateBarcodeState(){
- const saved=alarmBarcodeSaved;
- $('barcodeSaved').textContent=saved?'ALARM DISABLED · ROBOT INDICATOR GREEN':'ALARM ACTIVE · ROBOT INDICATOR RED';
- $('barcodeSaved').classList.toggle('green',saved);
- $('gameStatus').textContent=saved?'ALARM DISABLED':'ALARM ACTIVE';
- const robotIndicator=$('robotIndicator');if(robotIndicator){robotIndicator.classList.toggle('green',saved);robotIndicator.textContent=saved?'ROBOT GREEN':'ROBOT RED';}
- $('startMappedGame').disabled=!saved;
-}
+function updateBarcodeState(){const saved=alarmBarcodeSaved;$('barcodeSaved').textContent=saved?'ALARM DISABLED · ROBOT INDICATOR GREEN':'ALARM ACTIVE · ROBOT INDICATOR RED';$('barcodeSaved').classList.toggle('green',saved);const robotIndicator=$('robotIndicator');if(robotIndicator){robotIndicator.classList.toggle('green',saved);robotIndicator.textContent=saved?'ROBOT GREEN':'ROBOT RED';}}
 function normaliseBarcode(value){return String(value||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
-async function stopBarcodeCamera(){
- if(barcodeFrame!==null){cancelAnimationFrame(barcodeFrame);barcodeFrame=null}
- if(barcodeStream){barcodeStream.getTracks().forEach(t=>t.stop());barcodeStream=null}
- const video=$('barcodeVideo');if(video)video.srcObject=null;
- $('startBarcodeScan').disabled=false;$('stopBarcodeScan').disabled=true;
-}
-async function acceptAlarmBarcode(value){
- if(normaliseBarcode(value)!==ALARM_BARCODE)return false;
- alarmBarcodeSaved=true;localStorage.setItem('owl_alarm_barcode',ALARM_BARCODE);
- $('barcodeStatus').textContent='MATCH FOUND: '+value;
- updateBarcodeState();await stopBarcodeCamera();
- $('gameNote').textContent='Barcode accepted. Alarm disabled on this tablet; robot indicator is green.';
- log('Prison Escape: BN-00000011 barcode accepted; alarm unlock saved on this tablet.');
- return true;
-}
-async function startBarcodeCamera(){
- if(!('BarcodeDetector' in window)){ $('barcodeStatus').textContent='Barcode scanning is not supported in this browser. Use a recent Chrome browser.';return }
- try{
-  barcodeDetector=new BarcodeDetector({formats:['code_128','code_39','ean_13','ean_8','qr_code','upc_a','upc_e']});
-  barcodeStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'user'},width:{ideal:1280},height:{ideal:720}},audio:false});
-  const video=$('barcodeVideo');video.srcObject=barcodeStream;await video.play();
-  $('barcodePlaceholder').style.display='none';$('startBarcodeScan').disabled=true;$('stopBarcodeScan').disabled=false;
-  $('barcodeStatus').textContent='Scanning with FRONT camera… hold BN - 00000011 in view.';
-  const scan=async()=>{
-   if(!barcodeStream)return;
-   try{const codes=await barcodeDetector.detect(video);for(const code of codes){if(await acceptAlarmBarcode(code.rawValue))return}}
-   catch(e){$('barcodeStatus').textContent='Camera scan error: '+e.message}
-   if(barcodeStream)barcodeFrame=requestAnimationFrame(scan);
-  };scan();
- }catch(e){$('barcodeStatus').textContent='Could not start front camera: '+e.message;await stopBarcodeCamera()}
-}
-$('startBarcodeScan').addEventListener('click',startBarcodeCamera);
-$('stopBarcodeScan').addEventListener('click',stopBarcodeCamera);
-$('startMappedGame').addEventListener('click',()=>{if(!alarmBarcodeSaved)return;gameStage=1;stopWhiteScan();$('gameSetup').classList.add('hidden');$('gameLayout').style.display='grid';updateGameUI();$('gameNote').textContent='Barcode verified. Alarm disabled. Push the prison door to continue.';});
-window.addEventListener('storage',e=>{if(e.key==='owl_alarm_barcode'){alarmBarcodeSaved=e.newValue===ALARM_BARCODE;updateBarcodeState()}});
-updateBarcodeState();
-
- const gameStages=[
- {title:'Find the white paper',text:'Place white paper underneath the two line sensors, then start the white-paper scan. The mBot line follower is on port 2.'},
- {title:'Push the prison door',text:'Use PUSH DOOR for a short, controlled motor push. The door animation is a game simulation; the mBot has no door actuator.'},
- {title:'Escape the prison',text:'The alarm is disabled and the door is open. Drive away from the prison and reach the escape zone.'},
- {title:'Lock the door',text:'Return to the door area and lock it in the game to complete the escape mission.'}
-];
-function updateGameUI(){const st=gameStages[gameStage];$('missionStep').textContent='MISSION '+(gameStage+1)+' OF 4';$('missionBar').style.width=(gameStage*25)+'%';$('missionTitle').textContent=st.title;$('missionText').textContent=st.text;$('gameStatus').textContent=gameStage===0?'ALARM ACTIVE':gameStage===3?'MISSION COMPLETE':'ALARM DISABLED';$('gameStatus').style.background=gameStage===0?'#651d1d':'#14532d';$('gameConfirm').disabled=gameStage!==0;$('gamePush').disabled=gameStage!==1;$('gameLock').disabled=gameStage!==3;$('gameCheck').disabled=gameStage!==0;$('gameWhiteScan').disabled=gameStage!==0;$('gameDistance').textContent=connected?(gameDistance==null?'DISTANCE: CHECKING…':'DISTANCE: '+gameDistance.toFixed(1)+' CM'):'CONNECT ROBOT TO BEGIN';$('gameNote').textContent=gameStage===0?'Use SCAN FOR WHITE PAPER. Both underside line sensors must see a bright surface (reading 3) several times. It detects reflectivity, not colour.':gameStage===3?'Door lock completed in the game. A physical lock needs a separate actuator.':'Bluetooth drive is live when connected. Keep the robot in a clear, lightweight test area.'}
-async function gameCheckDistance(){if(!connected){$('gameNote').textContent='Connect the mBot first, then check the distance.';return}gameDistance=await refreshDistance();updateGameUI();if(gameDistance==null)$('gameNote').textContent='No valid ultrasonic reading. Check the sensor connection and try again.';else if(gameDistance>3)$('gameNote').textContent='Too far from the target. Move closer; confirmation unlocks at 3 cm or less.';else $('gameNote').textContent='Close enough. Confirm the target to disable the alarm.'}
-
- async function readLineFollower(){
-  if(!connected||!notifyChar)return null;
-  const id=requestId++&255;
-  return new Promise(async resolve=>{
-   let done=false;
-   const finish=v=>{if(done)return;done=true;clearTimeout(timeout);notifyChar.removeEventListener('characteristicvaluechanged',handler);resolve(v)};
-   const timeout=setTimeout(()=>finish(null),700);
-   const handler=e=>{
-    const a=new Uint8Array(e.target.value.buffer,e.target.value.byteOffset,e.target.value.byteLength);
-    for(let i=0;i+5<=a.length;i++){
-     if(a[i]===0xff&&a[i+1]===0x55&&a[i+2]===id){
-      if(a[i+3]===1&&a[i+4]<=3){finish(a[i+4]);return}
-      if(a[i+3]===2&&i+6<=a.length){const v=a[i+4];if(v<=3){finish(v);return}}
-     }
-    }
-   };
-   notifyChar.addEventListener('characteristicvaluechanged',handler);
-   try{await send([id,1,17,2])}catch(e){finish(null)}
-  });
- }
- function stopWhiteScan(){clearInterval(whiteScanTimer);whiteScanTimer=null;whiteScanActive=false;whiteHits=0}
- async function scanWhitePaper(){
-  if(!connected){$('gameNote').textContent='Connect the mBot first.';return}
-  if(whiteScanActive){stopWhiteScan();$('gameWhiteScan').textContent='SCAN FOR WHITE PAPER';$('gameNote').textContent='White-paper scan paused.';return}
-  whiteScanActive=true;whiteHits=0;$('gameWhiteScan').textContent='STOP SCANNING';$('gameNote').textContent='Scanning line follower on port 2… move white paper directly underneath, 1–2 cm away.';
-  const sample=async()=>{
-   if(!whiteScanActive||gameStage!==0||!connected)return;
-   const v=await readLineFollower();lastLineValue=v;
-   $('gameDistance').textContent=v===null?'LINE SENSOR: NO REPLY':'LINE SENSOR: '+v+' · '+(['BOTH DARK','LEFT BRIGHT','RIGHT BRIGHT','BOTH BRIGHT'][v]);
-   if(v===3){whiteHits++;$('gameNote').textContent='Bright surface detected ('+whiteHits+'/4). Keep the paper underneath both sensors.'}
-   else{whiteHits=0;$('gameNote').textContent=v===null?'No line-sensor reply. Check the line follower cable is in mCore port 2.':'Not both bright yet. Move the white paper directly under both sensors.'}
-   if(whiteHits>=4){
-    stopWhiteScan();gameStage=1;updateGameUI();
-    $('gameNote').textContent='WHITE PAPER DETECTED — alarm disabled. Both sensors returned the bright-surface reading four times.';
-    log('Prison Escape: white paper detected underneath line follower; alarm disabled.');
-   }
-  };
-  await sample();if(whiteScanActive)whiteScanTimer=setInterval(sample,300);
- }
- $('gameWhiteScan').addEventListener('click',scanWhitePaper);
-
- $('gameCheck').addEventListener('click',gameCheckDistance);
-$('gameConfirm').addEventListener('click',async()=>{await gameCheckDistance();if(gameDistance!==null&&gameDistance<=3){gameStage=1;$('gameTarget').style.opacity='.25';updateGameUI();log('Prison Escape: alarm target confirmed at '+gameDistance.toFixed(1)+' cm.')}});
-$('gamePush').addEventListener('click',async()=>{if(gameStage!==1)return;if(!connected){$('gameNote').textContent='Connect the mBot before using the push action.';return}try{$('gamePush').disabled=true;await motors(-105,105);await new Promise(resolve=>setTimeout(resolve,220));await stopMotors();$('gameDoor').classList.add('open');$('gameBot').style.left='36%';gameStage=2;updateGameUI();log('Prison Escape: door push action completed (door shown as a game simulation).')}catch(e){await stopMotors();$('gameNote').textContent='Push failed: '+e.message}finally{updateGameUI()}});
-$('gameLock').addEventListener('click',()=>{if(gameStage!==3)return;$('gameDoor').classList.remove('open');gameStage=4;$('missionStep').textContent='MISSION COMPLETE';$('missionBar').style.width='100%';$('missionTitle').textContent='You escaped!';$('missionText').textContent='The alarm is disabled, the prison door was pushed open, you escaped and the door is locked again.';$('gameStatus').textContent='ESCAPED';$('gameLock').disabled=true;$('gameNote').textContent='Great work. Press CONTROL MODES to play again.';log('Prison Escape mission completed.')});
-$('gameBack').addEventListener('click',()=>{stopWhiteScan();showChooser()});$('gameStop').addEventListener('click',async()=>{clearInterval(gameMoveTimer);await stopMotors();$('gameNote').textContent='Robot stopped.'});
-async function gameDrive(dir){if(!connected||gameStage===4)return;if(dir==='forward'){const mapped=mapDistanceAt(0);if(mapped!==null&&mapped<=25){await stopMotors();$('gameNote').textContent='Mapped obstacle ahead — turn before moving forward.';return}}estimateMove(dir);pathHistory.push(dir);if(pathHistory.length>500)pathHistory.shift();$('returnHome').disabled=false;const p=Math.min(255,Math.round(speed()*1.65));let l=0,r=0;if(dir==='forward'){l=-p;r=p}else if(dir==='backward'){l=p;r=-p}else if(dir==='left'){l=-p;r=-p}else if(dir==='right'){l=p;r=p}await motors(l,r)}
-document.querySelectorAll('[data-game-move]').forEach(b=>{let timer=null;const dir=b.dataset.gameMove;const start=async e=>{e.preventDefault();if(!connected){$('gameNote').textContent='Connect the mBot before driving.';return}if(gameStage===4)return;try{await gameDrive(dir);timer=setInterval(()=>gameDrive(dir).catch(()=>{}),150)}catch(err){$('gameNote').textContent=err.message}};const end=()=>{clearInterval(timer);stopMotors()};b.addEventListener('pointerdown',start);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,end))});
-
+async function stopBarcodeCamera(){if(barcodeFrame!==null){cancelAnimationFrame(barcodeFrame);barcodeFrame=null}if(barcodeStream){barcodeStream.getTracks().forEach(t=>t.stop());barcodeStream=null}const video=$('barcodeVideo');if(video)video.srcObject=null;$('startBarcodeScan').disabled=false;$('stopBarcodeScan').disabled=true}
+async function acceptAlarmBarcode(value){if(normaliseBarcode(value)!==ALARM_BARCODE)return false;alarmBarcodeSaved=true;localStorage.setItem('owl_alarm_barcode',ALARM_BARCODE);$('barcodeStatus').textContent='MATCH FOUND: '+value;updateBarcodeState();await stopBarcodeCamera();log('Alarm barcode accepted; unlock saved on this tablet.');return true}
+async function startBarcodeCamera(){if(!('BarcodeDetector' in window)){$('barcodeStatus').textContent='Barcode scanning is not supported in this browser. Use a recent Chrome browser.';return}try{barcodeDetector=new BarcodeDetector({formats:['code_128','code_39','ean_13','ean_8','qr_code','upc_a','upc_e']});barcodeStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'user'},width:{ideal:1280},height:{ideal:720}},audio:false});const video=$('barcodeVideo');video.srcObject=barcodeStream;await video.play();$('barcodePlaceholder').style.display='none';$('startBarcodeScan').disabled=true;$('stopBarcodeScan').disabled=false;$('barcodeStatus').textContent='Scanning with FRONT camera… hold BN - 00000011 in view.';const scan=async()=>{if(!barcodeStream)return;try{const codes=await barcodeDetector.detect(video);for(const code of codes){if(await acceptAlarmBarcode(code.rawValue))return}}catch(e){$('barcodeStatus').textContent='Camera scan error: '+e.message}if(barcodeStream)barcodeFrame=requestAnimationFrame(scan)};scan()}catch(e){$('barcodeStatus').textContent='Could not start front camera: '+e.message;await stopBarcodeCamera()}}
+$('startBarcodeScan').addEventListener('click',startBarcodeCamera);$('stopBarcodeScan').addEventListener('click',stopBarcodeCamera);
+window.addEventListener('storage',e=>{if(e.key==='owl_alarm_barcode'){alarmBarcodeSaved=e.newValue===ALARM_BARCODE;updateBarcodeState()}});updateBarcodeState();
 function renderCode(){const box=$('codeList');box.innerHTML='';if(!codeSteps.length){box.innerHTML='<div class="code-step">Your program is empty. Add a block above.</div>';return}codeSteps.forEach((s,i)=>{const row=document.createElement('div');row.className='code-step';const label=document.createElement('span');label.textContent=(i+1)+'. '+s.action+' · '+(s.duration/1000)+'s';const del=document.createElement('button');del.textContent='✕';del.onclick=()=>{codeSteps.splice(i,1);renderCode()};row.append(label,del);box.append(row)})}
 $('addCode').addEventListener('click',()=>{codeSteps.push({action:$('codeAction').value,duration:Number($('codeDuration').value)});renderCode()});
 $('clearCode').addEventListener('click',()=>{codeSteps=[];renderCode();$('codeStatus').textContent='Program cleared.'});
