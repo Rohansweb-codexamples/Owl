@@ -1,282 +1,490 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#07110c"><title>OWL · Robot Control</title>
-<style> 
-:root{color-scheme:dark;--bg:#050b07;--surface:#0c1710;--surface2:#102219;--line:#244632;--text:#e8f5eb;--muted:#8eaa97;--green:#39e477;--green2:#159447;--red:#ff6262;--amber:#f5c15b}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-body{background:radial-gradient(ellipse at 50% -15%,#17452a 0,transparent 42%),radial-gradient(ellipse at 100% 100%,#102a1a 0,transparent 35%),#050b07;user-select:none}
-button,input{font:inherit}button{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.42;cursor:not-allowed}
-.app{width:min(1680px,100%);min-height:100dvh;margin:auto;padding:clamp(12px,2vw,26px);display:flex;flex-direction:column;gap:18px}
-header{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 2px}
-.brand{display:flex;align-items:center;gap:13px;min-width:0}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#4af28a,#11813e);display:grid;place-items:center;color:#03220f;font-size:24px;font-weight:1000;box-shadow:0 0 28px #27db7130}
-.brand h1{font-size:clamp(20px,2.2vw,27px);margin:0;letter-spacing:-.055em}.brand p{margin:4px 0 0;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
-.head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.status{display:flex;align-items:center;gap:9px;padding:11px 14px;border:1px solid var(--line);background:#0b1910;border-radius:13px;font-size:12px;font-weight:850}.dot{width:9px;height:9px;border-radius:50%;background:var(--amber)}.dot.on{background:var(--green);box-shadow:0 0 0 4px #39e47722}
-.btn{border:1px solid transparent;border-radius:12px;padding:12px 16px;font-size:12px;font-weight:850;transition:transform .12s,border-color .12s,background .12s}.btn:active{transform:scale(.97)}.primary{background:linear-gradient(135deg,#4af28a,#159447);color:#03220f;box-shadow:0 7px 22px #20c76625}.soft{background:#102219;border-color:#2b5038;color:#d5f5df}.danger{background:#351515;border-color:#7f2929;color:#ffc2c2}
-.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(260px,.9fr) minmax(360px,1.2fr) minmax(270px,.9fr);gap:16px;align-items:stretch}
-.panel{min-width:0;background:linear-gradient(155deg,#102017,#0a140e 75%);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,1.7vw,23px);box-shadow:0 18px 55px #0005}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}.panel-head h2{margin:0;color:#b7f3c8;font-size:12px;font-weight:950;letter-spacing:.14em;text-transform:uppercase}.tiny{color:#729b7e;font-size:9px;font-weight:850;letter-spacing:.13em;text-align:right}
-.drive{display:flex;flex-direction:column}.pad{width:min(100%,390px);aspect-ratio:1;margin:auto;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:clamp(8px,1vw,13px)}
-.pad button{border:1px solid #326346;border-radius:20px;background:linear-gradient(150deg,#183323,#0e2015);color:#8cf5aa;font-size:clamp(30px,4vw,48px);font-weight:850;box-shadow:inset 0 1px #ffffff0b,0 7px 0 #061009,0 12px 25px #0005;transition:transform .08s,background .08s}
-.pad button:active,.pad button.active{transform:translateY(5px);background:linear-gradient(145deg,#50ed8c,#168e46);color:#03220f;box-shadow:0 2px 0 #061009}
-.pad .empty{visibility:hidden}.pad .stopkey{font-size:12px;letter-spacing:.12em;background:#2a1515;border-color:#783232;color:#ff9c9c;box-shadow:0 7px 0 #100606}
-.drive-note{margin:18px 0 0;text-align:center;color:var(--muted);font-size:11px;line-height:1.6}
-.overview{min-width:0;display:grid;grid-template-rows:auto minmax(320px,1fr) auto;gap:14px}
-.hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-radius:18px;background:linear-gradient(120deg,#153a24,#0d2115);border:1px solid #2c6040}
-.hero h2{font-size:clamp(17px,2vw,23px);letter-spacing:-.04em;margin:0 0 5px}.hero p{font-size:11px;color:#9dc5a8;margin:0}
-.sensor{position:relative;isolation:isolate;min-height:320px;overflow:hidden;border-radius:22px;border:1px solid #2b6741;background:radial-gradient(ellipse at 50% 35%,#14532d 0,#082313 58%,#050d08 100%);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:20px}
-.sensor:before,.sensor:after{content:"";position:absolute;z-index:-1;aspect-ratio:1;border:1px solid #8cf5aa26;border-radius:50%;width:min(70%,360px);top:50%;left:50%;transform:translate(-50%,-50%)}.sensor:after{width:min(48%,245px)}
-.sensor-label{color:#a8f4bb;font-size:10px;font-weight:950;letter-spacing:.2em;text-align:center}
-.distance-row{display:flex;align-items:center;justify-content:center;gap:24px;text-align:center}.distance{font-size:clamp(52px,7vw,82px);font-weight:1000;letter-spacing:-.085em;line-height:1;font-variant-numeric:tabular-nums}.unit{margin-top:6px;color:#a5dcb4;font-size:10px;font-weight:900;letter-spacing:.17em}
-.sensor-state{max-width:100%;padding:9px 15px;border-radius:99px;background:#ffffff12;border:1px solid #ffffff30;color:#d4fbe0;font-size:10px;font-weight:950;letter-spacing:.1em;text-align:center}
-.sensor-tools{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;width:100%}.sensor-action{border:1px solid #4b9462;border-radius:12px;background:#123b23;color:#d9ffe3;padding:11px 15px;font-size:11px;font-weight:900}.sensor-action:active,.sensor-action.active{background:#4ade80;color:#052e16}.scan-result{min-height:14px;color:#a9dcb6;font-size:10px;text-align:center}
-.alert{padding:13px 15px;border:1px solid #2d6140;border-radius:14px;background:#10281a;color:#c9f4d4;font-size:11px;font-weight:850;text-align:center}.alert.warning{background:#351515;border-color:#9b3333;color:#ffcaca}
-.side{display:flex;flex-direction:column;gap:16px}.side .panel{flex:1}
-.setting{margin:20px 0}.setting-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;font-weight:850}.setting-top strong{color:var(--green);font-size:17px}.setting input{width:100%;margin:18px 0 0;accent-color:var(--green)}
-.quick{display:grid;grid-template-columns:1fr 1fr;gap:9px}.quick button{padding:13px 8px;font-size:11px}
-.connection-info{margin-top:18px;padding-top:14px;border-top:1px solid #1e3d2a;color:#92b49b;font-size:11px;line-height:1.8}
-.log{min-height:105px;max-height:220px;overflow:auto;white-space:pre-wrap;padding:13px;border-radius:13px;background:#061009;border:1px solid #1d3a29;color:#9fe4b1;font:10px/1.6 ui-monospace,SFMono-Regular,monospace}
-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px;color:#72947c;font-size:9px;font-weight:900;letter-spacing:.13em}.foot-right{display:flex;gap:16px}
-body.obstacle-warning .sensor{background:radial-gradient(ellipse at 50% 35%,#991b1b,#450a0a 75%)}body.obstacle-warning .sensor-state{background:#7f1d1d;border-color:#fca5a5;color:white}
-.sensor.motion-on{background:radial-gradient(ellipse at 50% 35%,#16803b,#052e16 78%)}.sensor.motion-detected{box-shadow:inset 0 0 0 4px #86efac,0 0 35px #22c55e55}.sensor.motion-detected .sensor-state{background:#16a34a;color:white}
-.sensor.scan-active{background:radial-gradient(ellipse at 50% 35%,#166534,#031208 78%)}
-.pair-overlay{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:18px;background:#000d07e8;backdrop-filter:blur(12px)}.pair-overlay.show{display:grid}.pair-card{position:relative;width:min(100%,440px);padding:28px;background:linear-gradient(155deg,#102319,#07120b);border:1px solid #326346;border-radius:25px;box-shadow:0 28px 90px #000b;text-align:center}.pair-close{position:absolute;right:13px;top:13px;width:38px;height:38px;border:1px solid #31543c;border-radius:12px;background:#0b1710;color:#d8f7df;font-size:21px}.pair-orb{width:82px;height:82px;margin:10px auto 20px;border-radius:25px;background:linear-gradient(145deg,#4ade80,#15803d);display:grid;place-items:center;color:#052e16;font-size:31px;font-weight:1000;box-shadow:0 12px 32px #16a34a44;position:relative}.pair-orb:after{content:"";position:absolute;inset:-8px;border:2px solid #4ade8066;border-radius:31px;animation:pairPulse 1.8s ease-out infinite}.pair-orb.done:after{animation:none;border-color:#22c55e}.pair-title{font-size:23px;letter-spacing:-.04em;margin:0 0 9px}.pair-copy{font-size:13px;color:#a6c4ae;line-height:1.6;margin:0 auto;max-width:330px}.pair-status{display:inline-flex;align-items:center;gap:8px;margin:20px 0;padding:10px 14px;border:1px solid #31543c;border-radius:99px;background:#102319;color:#c5f4d0;font-size:11px;font-weight:850}.pair-status i{width:8px;height:8px;background:#f5c15b;border-radius:50%;animation:pairBlink 1s infinite}.pair-status.success{color:#b9f8c8;background:#0c2c18;border-color:#3b8d55}.pair-status.success i{background:#39e477;animation:none}.pair-actions{display:flex;gap:9px;justify-content:center}.pair-actions button{min-width:125px;padding:13px 18px}.pair-tip{font-size:10px;color:#87a993;margin:16px 0 0}
-@keyframes pairPulse{0%{transform:scale(.95);opacity:.8}100%{transform:scale(1.25);opacity:0}}@keyframes pairBlink{50%{opacity:.25}}
-:fullscreen{background:#050b07}
-@media(max-width:1120px){.main{grid-template-columns:minmax(250px,.9fr) minmax(340px,1.1fr);grid-template-rows:auto auto}.overview{grid-column:2;grid-row:1}.drive{grid-column:1;grid-row:1}.side{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.side .panel{min-height:190px}}
-@media(max-width:700px){.app{padding:10px;gap:12px;min-height:100dvh}.main{display:flex;flex-direction:column;gap:12px}.overview{order:0;display:flex;flex-direction:column}.hero{padding:14px 16px}.sensor{min-height:300px;padding:15px}.distance{font-size:64px}.drive{order:1;min-height:390px}.pad{width:min(100%,360px)}.pad button{border-radius:17px}.drive-note{margin:12px 0 0}.side{order:2;display:grid;grid-template-columns:1fr;gap:12px}.side .panel{min-height:0}.side .log{max-height:180px}.head-actions{gap:6px}.status{padding:9px 10px;font-size:10px}.head-actions .btn{padding:10px 11px;font-size:10px}header{align-items:flex-start}.brand{gap:9px}.logo{width:40px;height:40px}.brand h1{font-size:18px}.brand p{font-size:8px}.foot-right{gap:8px}footer{font-size:8px;flex-wrap:wrap}}
-@media(max-width:420px){.head-actions{max-width:58%}.status{font-size:9px}.head-actions .btn{font-size:9px;padding:9px}.sensor-tools{gap:6px}.sensor-action{padding:10px 11px;font-size:10px}.pair-card{padding:24px 17px}}
-</style>
-</head>
-<body>
-<div class="app">
-<header>
- <div class="brand"><div class="logo">O</div><div><h1>OWL Control</h1><p>CONTROL SYSTEM · LIVE</p></div></div>
- <div class="head-actions"><div class="status"><span class="dot" id="dot"></span><span id="status">Disconnected</span></div><button class="btn primary" id="connect">Connect robot</button><button class="btn soft" id="disconnect" disabled>Disconnect</button><button class="btn soft" id="fullscreen">Fullscreen</button></div>
-</header>
-<main class="main">
- <section class="panel drive">
-  <div class="panel-head"><h2>Manual driving</h2><span class="tiny">TOUCH & HOLD</span></div>
-  <div class="pad">
-   <span class="empty"></span><button data-move="forward" aria-label="Forward">↑</button><span class="empty"></span>
-   <button data-move="left" aria-label="Left">←</button><button class="stopkey" id="stop">STOP</button><button data-move="right" aria-label="Right">→</button>
-   <span class="empty"></span><button data-move="backward" aria-label="Backward">↓</button><span class="empty"></span>
-  </div>
-  <p class="drive-note">Hold a direction to move. Release to stop instantly.<br>Keep the robot supervised while driving.</p>
- </section>
- <section class="overview">
-  <div class="hero"><div><h2 id="robotName">Your mBot, at a glance.</h2><p>Live connection and distance monitoring</p></div></div>
-  <div class="sensor" id="sensorPanel">
-   <div class="sensor-label">LIVE SENSOR FEED</div>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#111827"><title>Owl Control</title>
+<style>
+:root{--bg:#06140d;--panel:#0d2417;--panel2:#12301e;--line:#285337;--orange:#22c55e;--orange2:#15803d;--muted:#8fa1b8;--green:#4ade80;--red:#fb476b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{width:100%;height:100%;margin:0;overflow:hidden}body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#f8fafc;background:radial-gradient(ellipse at 15% 0%,#0b5b2c66,transparent 38%),radial-gradient(ellipse at 100% 100%,#0b6b323d,transparent 35%),#030d07;user-select:none}
+button,select,input{font:inherit}button{touch-action:none;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}button *{-webkit-user-select:none;user-select:none}button:disabled{opacity:.38;cursor:not-allowed}
+.shell{height:100dvh;min-height:0;display:grid;grid-template-rows:68px minmax(0,1fr) 28px;gap:12px;padding:14px 18px 8px;max-width:1600px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0}.brand{display:flex;align-items:center;gap:12px;min-width:0}.logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#86efac,#15803d);color:#052e16;font-size:25px;font-weight:950;box-shadow:0 7px 22px #15803d44}.brand h1{font-size:19px;letter-spacing:.02em;margin:0}.brand p{font-size:11px;color:var(--muted);margin:3px 0 0}.headright{display:flex;align-items:center;gap:10px}.status{display:flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid var(--line);border-radius:12px;background:#0b1c11;font-size:12px;font-weight:700;white-space:nowrap}.dot{width:8px;height:8px;border-radius:50%;background:#f59e0b}.dot.on{background:var(--green);box-shadow:0 0 10px #4ade80}
+select{color:#e0f2e3;background:#102819;border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:12px;outline:none}.connect{background:linear-gradient(135deg,#4ade80,#15803d);color:#052e16;border:0;border-radius:11px;padding:11px 15px;font-weight:850;font-size:12px}.disconnect{background:#183522;color:#d7efdb;border:1px solid #315b3a;border-radius:11px;padding:10px 13px;font-size:12px;font-weight:700}
+.desk{min-height:0;display:grid;grid-template-columns:minmax(270px,.9fr) minmax(340px,1.2fr) minmax(245px,.8fr);gap:12px}.card{min-height:0;overflow:hidden;background:linear-gradient(155deg,#102619f2,#09190ff2);border:1px solid #ffffff12;border-radius:20px;padding:16px;box-shadow:0 16px 45px #0003}.cardtitle{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.cardtitle h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#c1dcc5;margin:0}.eyebrow{font-size:10px;color:#8caf91}
+.drivecard{display:flex;flex-direction:column;align-items:center}.drivecard .cardtitle{width:100%}.pad{width:min(100%,310px);aspect-ratio:1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:9px;margin:auto 0}.pad button{border:1px solid #376344;background:linear-gradient(145deg,#1b3b25,#102819);color:#fff;border-radius:24px;font-size:34px;font-weight:800;min-height:70px;box-shadow:0 5px 0 #041008;transition:transform .08s,background .08s}.pad button:active,.pad button.active{transform:translateY(4px);box-shadow:0 1px 0 #041008;background:linear-gradient(145deg,#4ade80,#15803d);color:#052e16}.pad .blank{visibility:hidden}.pad .center{background:#7f1d3a;border-color:#fb7185;color:#fff;font-size:13px;letter-spacing:.08em}.pad .center:active{background:#e11d48;color:white}
+.drivehint{color:var(--muted);font-size:12px;text-align:center;margin:14px 0 0}.alertbar{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px 16px;border-radius:15px;background:#12351f;border:1px solid #347447;color:#b9f6c7;font-size:12px;font-weight:850;letter-spacing:.04em;margin:4px 0 10px}.alerticon{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#247a3e;color:white;font-weight:950}.alertbar.danger{background:#651321;border-color:#ff334f;color:#fff0f2;animation:alertpulse .7s ease-in-out infinite alternate}.explorecard.obstacle-alert{background:radial-gradient(circle at 50% 40%,#ef334f44,transparent 58%),linear-gradient(155deg,#40121b,#210b12);border-color:#ff405a;box-shadow:0 0 0 2px #ef334f33,0 18px 50px #0008}.explorecard.obstacle-alert .radar{border-color:#ff405a;box-shadow:0 0 26px #ef334f44}.explorecard.obstacle-alert .radar:before{border-color:#ff526b88}.explorecard.obstacle-alert .radar:after{background:linear-gradient(135deg,#ff334f88,transparent 75%)}.explorecard.obstacle-alert .radar .bot{background:linear-gradient(145deg,#ff8796,#c11235);color:white;box-shadow:0 0 28px #ef334f88}.alertbar.danger .alerticon{background:#ef334f}@keyframes alertpulse{to{box-shadow:0 0 24px #ef334f66}}
+.centercol{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;min-height:0}.explorecard{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;background:radial-gradient(circle at 50% 40%,#15803d1c,transparent 54%),linear-gradient(155deg,#102619,#111b2b)}.radar{width:min(34vh,230px,55%);aspect-ratio:1;border-radius:50%;border:1px solid #22c55e55;position:relative;display:grid;place-items:center;background:repeating-radial-gradient(circle,transparent 0 24%,#22c55e15 24.5% 25%,transparent 25.5% 49%,#22c55e18 49.5% 50%,transparent 50.5%),linear-gradient(90deg,transparent 49.7%,#22c55e22 50%,transparent 50.3%),linear-gradient(0deg,transparent 49.7%,#22c55e22 50%,transparent 50.3%)}.radar:before{content:"";position:absolute;inset:7%;border-radius:50%;border:1px dashed #22c55e38}.radar:after{content:"";position:absolute;width:48%;height:48%;left:50%;top:50%;transform-origin:0 0;background:linear-gradient(135deg,#22c55e66,transparent 75%);clip-path:polygon(0 0,100% -15%,0 100%);animation:sweep 4s linear infinite}.radar .bot{z-index:1;width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#86efac,#15803d);display:grid;place-items:center;color:#052e16;font-size:24px;box-shadow:0 0 28px #15803d55}.obstacle{position:absolute;width:11px;height:11px;border-radius:50%;background:#fb7185;box-shadow:0 0 15px #fb7185;top:20%;left:58%;opacity:0;transition:opacity .2s}.obstacle.show{opacity:1}#roomMap{width:min(100%,320px);height:120px;background:#04140b;border:1px solid #315b3a;border-radius:12px;margin-top:8px}.mapreadout{display:flex;justify-content:space-between;gap:8px;width:100%;max-width:340px;margin-top:8px;color:#a8c9af;font:10px ui-monospace,monospace}.mapreadout b{color:#dcfce7}.radar .bot{transition:transform .18s ease}.obstacle{width:15px;height:15px;top:8%;left:50%;transform:translate(-50%,-50%);transition:left .18s,top .18s,opacity .2s}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.exploretitle{font-size:22px;font-weight:850;margin:12px 0 4px}.exploresub{font-size:13px;color:var(--muted);max-width:340px;line-height:1.55}.exploreactions{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;margin-top:16px}.exploreactions button{min-width:0;border:0;border-radius:16px;padding:15px 8px;font-size:12px;font-weight:900;min-height:58px}.start{background:linear-gradient(135deg,#4ade80,#15803d);color:#052e16}.halt{background:#9f1239;color:#fff;border:1px solid #fb7185!important;grid-column:1/-1}.knockdown{background:linear-gradient(135deg,#facc15,#d97706);color:#271300;border:1px solid #fde68a!important;box-shadow:0 5px 18px #d9770633}.returnhome{background:#173b65;color:#dbeafe;border:1px solid #60a5fa!important}
+.bottommetrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#07190d;border:1px solid #ffffff12;border-radius:18px;padding:16px}.metric span{display:block;font-size:9px;letter-spacing:.12em;color:#91ad95}.metric strong{display:block;font-size:22px;margin-top:4px}.metric small{font-size:10px;color:var(--muted)}
+.side{display:flex;flex-direction:column;gap:12px}.side .card{flex:1}.robotpick{width:100%;margin:0 0 10px}.setting{margin:15px 0}.settinghead{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#d3e8d6}.settinghead strong{color:#4ade80}.setting input{width:100%;accent-color:#22c55e;margin:11px 0 0}.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.quick button{background:#17351f;border:1px solid #315b3a;color:#e0f2e3;border-radius:11px;padding:11px 8px;font-size:11px;font-weight:750}.quick button:active{background:#285337}.log{font:10px/1.5 ui-monospace,monospace;color:#b6d2bb;background:#041008;border:1px solid #26364a;border-radius:11px;padding:10px;white-space:pre-wrap;overflow:hidden;max-height:80px;min-height:40px;margin-top:12px}.safety{font-size:10px;line-height:1.45;color:#b9a58e;margin-top:10px}.foot{display:flex;align-items:center;justify-content:space-between;color:#6f9677;font-size:9px;letter-spacing:.04em}
+@media(max-width:1100px){.shell{padding:12px;grid-template-rows:60px minmax(0,1fr) 20px;gap:10px}.desk{grid-template-columns:minmax(280px,.9fr) minmax(340px,1.1fr);grid-template-rows:minmax(0,1fr)}.side{display:flex;grid-column:1/-1;min-height:0}.side .card{padding:12px;display:grid;grid-template-columns:190px 1fr 1fr 1fr;align-items:center;gap:12px}.side .cardtitle{display:none}.side .setting{margin:0}.side .safety,.side .log{display:none}.side .quick{max-width:280px}.robotpick{width:180px;margin:0}.card{padding:12px}.pad{width:min(100%,270px)}.radar{width:min(27vh,190px,55%)}.brand p{display:none}.logo{width:38px;height:38px}.brand h1{font-size:16px}.status{padding:8px;font-size:10px}.connect{padding:9px 10px}.disconnect{padding:8px}}
+@media(max-width:650px){.shell{padding:7px;grid-template-rows:48px minmax(0,1fr) 16px;gap:7px}.desk{grid-template-columns:1fr 1fr;gap:7px}.side{display:none}.card{border-radius:15px;padding:9px}.drivecard{justify-content:space-evenly}.pad{gap:6px;width:100%;max-height:36vh}.pad button{border-radius:13px;font-size:22px}.pad .center{font-size:10px}.cardtitle{margin-bottom:5px}.cardtitle h2{font-size:9px}.drivehint{font-size:9px;margin:5px 0}.centercol{grid-template-rows:minmax(0,1fr) auto;gap:7px}.explorecard{padding:8px}.radar{width:min(23vh,150px,65%)}.radar .bot{width:37px;height:37px;font-size:19px}.exploretitle{font-size:14px;margin:7px 0 2px}.exploresub{font-size:9px}.exploreactions{gap:5px;margin-top:9px}.exploreactions button{padding:11px 4px;font-size:9px}.bottommetrics{gap:5px}.metric{padding:8px}.metric strong{font-size:17px}.metric span{font-size:8px}.headright{gap:5px}.status{max-width:104px;overflow:hidden;text-overflow:ellipsis}.brand{gap:7px}.brand h1{font-size:13px}.logo{width:33px;height:33px;font-size:19px}.connect{font-size:10px;padding:8px}.foot{font-size:8px}}
 
-   <div class="distance-row"><div><div class="distance" id="distance">—</div><div class="unit">CM · DISTANCE</div></div><div class="sensor-state" id="sensorState">WAITING FOR ROBOT</div></div>
-   <div class="sensor-tools"><button class="sensor-action" id="scanRoom">⌕ Scan for obstacles</button><button class="sensor-action" id="motionMode">Movement sensor: OFF</button><button class="sensor-action" id="exploreMode">Explore: OFF</button></div>
-   <div class="scan-result" id="scanResult">Connect your mBot to scan its surroundings.</div>
-  </div>
-  <div class="alert" id="alert">Connect your mBot to start controlling it.</div>
- </section>
- <aside class="side">
-  <section class="panel"><div class="panel-head"><h2>Drive settings</h2><span class="tiny">MOTOR OUTPUT</span></div>
-   <div class="setting"><div class="setting-top"><span>Speed limit</span><strong><span id="speedValue">35</span>%</strong></div><input id="speed" type="range" min="10" max="100" value="35"></div>
-   <div class="quick"><button class="btn soft" id="slow">Slow · 20%</button><button class="btn soft" id="normal">Normal · 35%</button></div>
-   <div class="connection-info">Bluetooth LE · mCore<br>Ultrasonic sensor · Port 3</div>
-  </section>
-  <section class="panel"><div class="panel-head"><h2>Activity</h2><span class="tiny">LIVE LOG</span></div><div class="log" id="log">OWL ready. Connect your mBot to begin.</div></section>
- </aside>
-</main>
-<footer><span>OWL ROBOT CONTROL</span><span class="foot-right"><span>BLUETOOTH LE</span><span>SAFE MANUAL MODE</span></span></footer>
+.mode-overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 20% 0%,#14532d,transparent 50%),#020a05}
+.mode-overlay.hidden{display:none}.mode-window{width:min(980px,100%);max-height:92dvh;overflow:auto;background:#0b1d11;border:1px solid #356443;border-radius:26px;padding:clamp(18px,4vw,34px);box-shadow:0 30px 100px #000b}
+.mode-head{display:flex;justify-content:space-between;align-items:center;gap:14px}.mode-head h2{font-size:clamp(24px,4vw,38px);margin:0}.mode-head p{color:#a8c9af;margin:8px 0 22px;font-size:13px}
+.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.mode-tile{min-height:150px;text-align:left;border:1px solid #315b3a;border-radius:19px;padding:18px;background:linear-gradient(145deg,#173b24,#0b1d11);color:#effff1}.mode-tile strong{display:block;font-size:16px;margin:12px 0 6px}.mode-tile span{font-size:11px;color:#a8c9af;line-height:1.5}.mode-icon{font-size:27px}.mode-tile:active{transform:scale(.98);border-color:#4ade80}
+.mode-panel{display:none;position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 15% 0%,#0b5b2c66,transparent 38%),#030d07;padding:18px;overflow:auto}.mode-panel.active{display:block}.mode-panel-inner{max-width:980px;margin:auto;background:#0d2417;border:1px solid #285337;border-radius:22px;padding:22px;min-height:70vh}
+.panel-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.panel-top h2{margin:0;font-size:24px}.panel-top button,.music-actions button,.code-actions button{border:1px solid #376344;background:#173b24;color:#effff1;border-radius:12px;padding:12px 16px;font-weight:800}
+.song-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.song{padding:18px;border-radius:18px;border:1px solid #376344;background:#102b19;color:white;text-align:left;min-height:105px}.song strong{display:block;margin:8px 0 4px}.song small{color:#a8c9af}.music-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.music-actions .primary,.code-actions .primary{background:#4ade80;color:#052e16;border:0}
+.piano{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:20px;height:145px}.piano button{background:#f8fafc;color:#0f172a;border:0;border-radius:0 0 10px 10px;font-weight:900;box-shadow:0 5px 0 #94a3b8}.music-note{color:#a8c9af;font-size:12px;line-height:1.5;margin-top:14px}
+.code-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.code-row select,.code-row input{min-width:120px}.code-list{display:flex;flex-direction:column;gap:8px;margin:18px 0;max-height:40vh;overflow:auto}.code-step{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#07190d;border:1px solid #285337;padding:10px 13px;border-radius:12px;font-size:13px}.code-actions{display:flex;gap:10px;flex-wrap:wrap}.code-hint{color:#a8c9af;font-size:12px;line-height:1.5}
+@media(max-width:650px){.mode-grid{grid-template-columns:1fr 1fr}.mode-tile{min-height:125px;padding:13px}.song-grid{grid-template-columns:1fr 1fr}.mode-panel{padding:8px}.mode-panel-inner{padding:14px}.piano{height:110px}}
+body.obstacle-warning{animation:wholeRedPulse .48s ease-in-out infinite alternate;box-shadow:inset 0 0 0 7px #ff244d,inset 0 0 100px #ff173b88}body.obstacle-warning .shell{filter:drop-shadow(0 0 18px #ff174d88)}@keyframes wholeRedPulse{from{background-color:#17040a}to{background-color:#450713}}.phone-mode .desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.phone-mode .side{display:none!important}.phone-mode .exploreactions{display:none!important}@media(max-width:650px){.phone-mode .desk{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1.08fr) minmax(0,.92fr);overflow:hidden}.phone-mode .centercol{grid-row:1;grid-column:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:5px}.phone-mode .drivecard{grid-row:2;grid-column:1;min-height:0}.phone-mode .pad{width:min(100%,230px);max-height:23vh;aspect-ratio:1}.phone-mode .pad button{min-height:0}.phone-mode .radar{width:min(18vh,125px,45%)}.phone-mode .exploretitle{font-size:13px;margin:4px 0 1px}.phone-mode .exploresub{font-size:9px}.phone-mode .mapreadout{margin-top:4px}.phone-mode .bottommetrics{gap:5px}.phone-mode .metric{padding:6px}.phone-mode .metric strong{font-size:15px}}
+/* Spacious phone layout: generous tracker above a large, square remote. */
+@media(max-width:650px){
+ #modeMenu{display:none!important}
+ body.phone-mode{overflow:hidden}
+ body.phone-mode .shell{height:100dvh;min-height:0;padding:7px;grid-template-rows:46px minmax(0,1fr) 0;gap:7px}
+ body.phone-mode header{min-width:0;gap:6px}
+ body.phone-mode .brand{gap:7px}
+ body.phone-mode .brand .logo{width:31px;height:31px;font-size:18px;border-radius:10px}
+ body.phone-mode .brand h1{font-size:12px;letter-spacing:.04em}
+ body.phone-mode .brand p,body.phone-mode #disconnect,body.phone-mode #fullscreen{display:none!important}
+ body.phone-mode .headright{gap:5px}
+ body.phone-mode .status{max-width:104px;padding:7px 9px;font-size:10px}
+ body.phone-mode .connect{padding:8px 11px;font-size:10px}
+ body.phone-mode .foot{display:none!important}
+ body.phone-mode .desk{display:grid;min-height:0;overflow:hidden;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,42fr) minmax(0,58fr)!important;gap:8px}
+ body.phone-mode .centercol{display:block;grid-row:1;grid-column:1;min-height:0;min-width:0}
+ body.phone-mode .explorecard{height:100%;min-height:0;padding:10px 12px;display:flex;justify-content:center;align-items:center;gap:7px}
+ body.phone-mode .explorecard>.cardtitle,body.phone-mode #exploreText,body.phone-mode #mapPosition,body.phone-mode .bottommetrics,body.phone-mode .exploreactions,body.phone-mode .drivehint{display:none!important}
+ body.phone-mode #alertbar{width:100%;max-width:420px;margin:0;padding:9px 12px;font-size:11px;min-height:36px;flex:0 0 auto}
+ body.phone-mode .radar{width:min(19vh,150px,38vw);max-height:none;flex:0 1 auto}
+ body.phone-mode .radar .bot{width:38px;height:38px;font-size:19px}
+ body.phone-mode .mapreadout{justify-content:center;margin:2px 0 0;flex:0 0 auto}
+ body.phone-mode #mapReading{font-size:13px}
+ body.phone-mode .exploretitle{font-size:16px;margin:0;line-height:1.2}
+ body.phone-mode .drivecard{display:flex;grid-row:2;grid-column:1;min-height:0;min-width:0;padding:10px;justify-content:center;align-items:center}
+ body.phone-mode .drivecard .cardtitle{display:none}
+ body.phone-mode .pad{width:min(82vw,46vh,360px);height:auto;max-height:100%;aspect-ratio:1;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:9px;margin:auto}
+ body.phone-mode .pad button{min-height:0;width:100%;height:100%;border-radius:19px;font-size:clamp(28px,7vw,40px);box-shadow:0 4px 0 #041008}
+ body.phone-mode .pad .center{font-size:12px;letter-spacing:.04em}
+}
+@media(max-width:650px) and (max-height:620px){
+ body.phone-mode .shell{grid-template-rows:40px minmax(0,1fr) 0;gap:5px;padding:5px}
+ body.phone-mode .desk{grid-template-rows:minmax(0,38fr) minmax(0,62fr)!important;gap:5px}
+ body.phone-mode .radar{width:min(15vh,105px,30vw)}
+ body.phone-mode #alertbar{min-height:28px;padding:5px 8px}
+ body.phone-mode .pad{width:min(72vw,43vh,300px);gap:6px}
+ body.phone-mode .pad button{border-radius:14px}
+}
+/* Rebuilt control layout: large room map, always-visible drive and scan actions. */
+@media(min-width:651px){
+ .shell{grid-template-rows:58px minmax(0,1fr) 18px;gap:8px;padding:10px 14px 6px}
+ .desk{grid-template-columns:minmax(245px,.82fr) minmax(440px,1.55fr) minmax(205px,.68fr)!important;gap:10px}
+ .drivecard{grid-column:1;grid-row:1;justify-content:space-evenly}
+ .centercol{grid-column:2;grid-row:1;grid-template-rows:minmax(0,1fr) auto;gap:8px}
+ .side{grid-column:3;grid-row:1;min-height:0}
+ .explorecard{justify-content:flex-start;padding:13px;gap:6px}
+ .explorecard>.cardtitle{margin-bottom:2px}
+ .explorecard .radar{display:none}
+ #roomMap{display:block;width:100%;height:clamp(190px,34vh,390px);max-height:none;flex:1 1 auto;min-height:150px;margin:0;border-radius:16px;background-color:#04140b}
+ .mapreadout{max-width:none;margin:0;font-size:11px}
+ .exploretitle{font-size:19px;margin:2px 0 0}
+ .exploresub{font-size:11px;max-width:none;line-height:1.35}
+ .exploreactions{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:5px}
+ .exploreactions button{min-height:48px;padding:9px 5px;font-size:10px}
+ .exploreactions #stopExplore{grid-column:auto}
+ .exploreactions .alarmtoggle{background:#263b2c;color:#d9fbe0;border:1px solid #4b7655}
+ .exploreactions .alarmtoggle.off{background:#302b20;color:#f5d9a6;border-color:#80633b}
+ .bottommetrics{gap:7px}.metric{padding:9px}.metric strong{font-size:18px}
+ .pad{width:min(100%,310px);max-height:50vh}
+ .side .card{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+ .side .cardtitle{display:flex}.side .setting{margin:5px 0}
+ .side .safety,.side .log{display:block}
+}
+@media(max-width:1100px) and (min-width:651px){
+ .desk{grid-template-columns:minmax(220px,.78fr) minmax(380px,1.35fr)!important;grid-template-rows:minmax(0,1fr) auto!important}
+ .drivecard{grid-column:1;grid-row:1}
+ .centercol{grid-column:2;grid-row:1}
+ .side{grid-column:1/-1;grid-row:2}
+ .side .card{display:grid;grid-template-columns:150px minmax(110px,1fr) auto minmax(130px,1fr);gap:10px}
+ .side .cardtitle{display:none}.side .safety{display:none}.side .log{display:block}
+}
+@media(max-width:650px){
+ body.phone-mode .desk{grid-template-rows:minmax(0,57fr) minmax(0,43fr)!important}
+ body.phone-mode .centercol{grid-row:1;grid-column:1;display:block;min-height:0}
+ body.phone-mode .explorecard{height:100%;min-height:0;padding:7px 9px;gap:4px;justify-content:flex-start}
+ body.phone-mode .explorecard>.cardtitle,body.phone-mode .radar{display:none!important}
+ body.phone-mode #roomMap{display:block;width:100%;height:clamp(95px,17vh,150px);min-height:90px;flex:1 1 auto;margin:0}
+ body.phone-mode .mapreadout{margin:0;max-width:none;font-size:9px}
+ body.phone-mode #mapPosition{display:none}
+ body.phone-mode .exploretitle{font-size:14px;margin:0}
+ body.phone-mode .exploresub{font-size:9px;line-height:1.2;max-width:none}
+ body.phone-mode .alertbar{min-height:27px;padding:5px 8px;margin:0;font-size:9px}
+ body.phone-mode .exploreactions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%;margin:3px 0 0}
+ body.phone-mode .exploreactions button{grid-column:auto!important;min-height:34px;padding:5px 2px;font-size:8px;border-radius:9px}
+ body.phone-mode .exploreactions .alarmtoggle{background:#263b2c;color:#d9fbe0;border:1px solid #4b7655}
+ body.phone-mode .exploreactions .alarmtoggle.off{background:#302b20;color:#f5d9a6;border-color:#80633b}
+ body.phone-mode .bottommetrics{display:none!important}
+ body.phone-mode .drivecard{grid-row:2;grid-column:1;min-height:0;padding:6px}
+ body.phone-mode .pad{width:min(76vw,38vh,280px);max-height:100%;gap:6px}
+ body.phone-mode .pad button{border-radius:13px;font-size:clamp(24px,6vw,34px)}
+}
+
+.prison-game{display:none;position:fixed;inset:0;z-index:30;overflow:auto;background:radial-gradient(ellipse at 15% 0%,#7c2d1255,transparent 40%),linear-gradient(145deg,#160d0b,#090d12 65%);padding:clamp(10px,2vw,24px);color:#fff}
+.game-top{max-width:1400px;margin:0 auto 14px;display:flex;align-items:center;gap:16px;justify-content:space-between}.game-top>div{display:grid;text-align:center;letter-spacing:.12em}.game-top small{font-size:9px;color:#b6a69d;margin-top:3px}.game-top button,.game-actions button{border:1px solid #65433b;background:#241b1a;color:#fff;border-radius:12px;padding:12px 16px;font-weight:800}.game-status{background:#651d1d;color:#fecaca;border-radius:999px;padding:9px 13px;font-size:11px;font-weight:900}
+.game-layout{max-width:1400px;margin:auto;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr);gap:14px;min-height:calc(100dvh - 90px)}
+.game-scene,.game-mission{border:1px solid #51352e;border-radius:22px;background:#171716;min-height:0;padding:16px}.game-village{height:100%;min-height:430px;position:relative;overflow:hidden;border-radius:16px;background:linear-gradient(#172c42 0 48%,#354b32 48% 100%);isolation:isolate}
+.game-village:after{content:"";position:absolute;inset:48% 0 0;background:repeating-linear-gradient(160deg,#43583a 0 24px,#394d32 24px 48px);z-index:-1}.moon{position:absolute;right:12%;top:9%;width:52px;height:52px;border-radius:50%;background:#f4e6b9;box-shadow:0 0 40px #f4e6b977}
+.game-building{position:absolute;left:12%;top:25%;width:48%;height:48%;background:#75645b;border:7px solid #4b403c;clip-path:polygon(0 20%,50% 0,100% 20%,100% 100%,0 100%);display:flex;align-items:center;justify-content:center}
+.game-building>span{position:absolute;top:18%;font-weight:1000;letter-spacing:.2em;font-size:clamp(15px,2vw,24px);color:#f3e4cf}.game-window{position:absolute;left:15%;top:42%;width:18%;height:20%;background:#182e3b;border:5px solid #3e332f}
+.game-door{position:absolute;right:13%;bottom:0;width:25%;height:48%;background:#38241b;border:5px solid #241813;transform-origin:left;transition:transform .6s}.game-door i{position:absolute;right:12%;top:50%;width:7px;height:7px;background:#f5c66a;border-radius:50%}.game-door.open{transform:perspective(300px) rotateY(-65deg)}
+.game-tower{position:absolute;right:9%;top:30%;background:#4b4a46;border:5px solid #292b2a;padding:18px 8px;font-size:10px;text-align:center;font-weight:900;line-height:1.5}.game-path{position:absolute;left:0;right:0;bottom:0;height:25%;background:#78624a;clip-path:polygon(35% 0,65% 0,100% 100%,0 100%);opacity:.8}
+.game-target{position:absolute;left:8%;bottom:17%;display:grid;justify-items:center;gap:5px;color:#fecaca;font-size:9px;font-weight:900;text-shadow:0 2px 5px #000}.game-target b{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#e11d48;border:4px solid #fecdd3;box-shadow:0 0 22px #fb476b}
+.game-bot{position:absolute;left:17%;bottom:7%;font-size:35px;color:#a7f3d0;text-shadow:0 0 14px #4ade80;transition:left .5s,bottom .5s}.game-guard{position:absolute;right:16%;bottom:22%;font-size:32px;color:#f87171;text-shadow:0 0 15px #ef4444}.game-distance{position:absolute;left:18px;bottom:12px;color:#fff;background:#111c;padding:9px 12px;border-radius:10px;font-size:11px;font-weight:800}
+.game-mission{display:flex;flex-direction:column;gap:12px}.mission-progress{font-size:11px;color:#fca5a5;font-weight:900;letter-spacing:.1em}.mission-progress>div{height:7px;background:#392b28;border-radius:9px;margin-top:9px;overflow:hidden}.mission-progress i{display:block;width:0;height:100%;background:#fb476b;transition:width .3s}
+.game-mission h2{font-size:clamp(23px,3vw,34px);margin:8px 0 0}.game-mission p{color:#c8c2bd;line-height:1.55;font-size:13px;margin:0}.game-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.game-actions button{min-height:48px;font-size:11px}.game-actions .game-primary{background:#b91c1c;border-color:#fb7185}.game-actions button:disabled{opacity:.35}.game-drive{margin-top:auto;display:grid;justify-items:center;gap:7px}.game-drive button{width:62px;height:54px;border:1px solid #49614f;border-radius:13px;background:#183323;color:#dcfce7;font-size:25px;touch-action:none}.game-drive>div{display:flex;gap:7px}.game-note{font-size:10px!important;color:#a99e98!important}
+@media(max-width:650px){#modeMenu{display:inline-flex!important;padding:7px 9px;font-size:9px}}
+@media(max-width:760px){.prison-game{padding:8px}.game-top{gap:6px;margin-bottom:8px}.game-top button{padding:9px;font-size:9px}.game-top>div{font-size:12px}.game-status{font-size:9px;padding:8px}.game-layout{grid-template-columns:1fr;grid-template-rows:minmax(230px,38vh) minmax(0,1fr);gap:8px;min-height:calc(100dvh - 65px)}.game-scene{padding:7px}.game-village{min-height:220px}.game-mission{padding:12px;gap:8px}.game-mission h2{font-size:21px;margin:0}.game-mission p{font-size:11px;line-height:1.35}.game-actions{grid-template-columns:repeat(2,1fr);gap:6px}.game-actions button{min-height:42px;padding:7px;font-size:10px}.game-drive{display:none}.game-note{font-size:9px!important}}
+
+.game-live{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;background:radial-gradient(ellipse at 50% 35%,#7f1d1d55,transparent 55%),linear-gradient(145deg,#171716,#101b15)}
+.live-mark{display:flex;align-items:center;gap:9px;color:#fca5a5;font-size:11px;font-weight:900;letter-spacing:.14em}.live-dot{width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 12px #4ade80}
+.live-symbol{width:104px;height:104px;border-radius:28px;display:grid;place-items:center;background:#38201e;border:1px solid #87443b;color:#fda4af;font-size:48px;box-shadow:0 0 50px #991b1b33}
+.game-live h2{font-size:clamp(25px,4vw,42px);margin:0}.game-live>p{max-width:440px;color:#c8c2bd;line-height:1.6;font-size:14px}.game-live .game-distance{position:static;margin-top:12px;background:#0b120e;border:1px solid #38513e}
+@media(max-width:760px){.game-live{min-height:190px;padding:12px;gap:7px}.live-symbol{width:48px;height:48px;border-radius:14px;font-size:24px}.game-live h2{font-size:20px}.game-live>p{font-size:10px;margin:0}.game-live .game-distance{margin-top:3px}}
+
+.game-setup{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 0%,#7c2d1255,transparent 55%),#090d12;overflow:auto}
+.game-setup.hidden{display:none}.setup-card{width:min(620px,100%);max-height:96dvh;overflow:auto;background:#171716;border:1px solid #65433b;border-radius:24px;padding:clamp(16px,3vw,28px);box-shadow:0 24px 90px #000b;text-align:center}
+.setup-kicker{color:#fca5a5;font-size:10px;font-weight:900;letter-spacing:.18em}.setup-card h1{font-size:clamp(24px,4vw,36px);margin:9px 0}.setup-card p{font-size:13px;color:#c8c2bd;line-height:1.45;margin:0 auto 14px;max-width:430px}
+.setup-legend,.grid-legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;color:#c8c2bd;font-size:10px;font-weight:900;margin:10px 0}
+.setup-legend span,.grid-legend span{display:flex;align-items:center;gap:6px}.legend-start,.legend-target{width:11px;height:11px;border-radius:3px;background:#4ade80;display:inline-block}.legend-target{background:#fb476b;transform:rotate(45deg)}
+.escape-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;width:min(100%,430px);aspect-ratio:1;margin:12px auto;background:#0b120e;padding:7px;border:1px solid #38513e;border-radius:15px;touch-action:manipulation}
+.escape-cell{border:1px solid #34443a;background:#1b2920;border-radius:5px;min-width:0;min-height:0;position:relative;padding:0;color:#fff}
+.escape-cell:active{transform:scale(.94)}.escape-cell.start-cell{background:#166534;border:2px solid #4ade80}.escape-cell.target-cell{background:#9f1239;border:2px solid #fb7185;box-shadow:0 0 12px #fb476b77}.escape-cell.robot-cell{outline:3px solid #86efac;outline-offset:-3px}.escape-cell .cell-mark{font-size:clamp(10px,2.2vw,18px);font-weight:1000;line-height:1}
+.setup-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;text-align:left}.setup-footer span{font-size:11px;color:#c8c2bd}.setup-footer button{background:linear-gradient(135deg,#4ade80,#15803d);color:#052e16;border:0;border-radius:12px;padding:13px 17px;font-weight:950;white-space:nowrap}
+.live-grid{width:min(100%,440px);margin:auto;flex:0 1 auto}.game-live{gap:8px}.game-live .game-distance{margin-top:0}.grid-legend{margin:0;font-size:9px}
+@media(max-width:760px){.setup-card{padding:14px}.escape-grid{gap:3px;padding:5px;width:min(100%,min(72vw,42vh))}.setup-footer{align-items:stretch;flex-direction:column}.setup-footer button{width:100%}.game-live .live-grid{width:min(100%,min(65vw,30vh))}}
+.barcode-card{max-width:560px}.barcode-preview{position:relative;width:min(100%,420px);aspect-ratio:4/3;margin:16px auto;background:#020805;border:2px solid #315b3a;border-radius:18px;overflow:hidden;display:grid;place-items:center}.barcode-preview video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}#barcodePlaceholder{position:absolute;color:#a7c7ae;font-size:12px;font-weight:900;letter-spacing:.12em}.barcode-status{padding:12px;border-radius:12px;background:#3f171d;color:#fecaca;font-weight:850;font-size:12px}.barcode-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.barcode-actions button,.barcode-continue{border:0;border-radius:12px;padding:13px 10px;font-weight:900;background:#245c35;color:#ecfdf5}.barcode-actions button:disabled{opacity:.4}.barcode-actions button+button{background:#26352b;color:#e5e7eb;border:1px solid #47604c}.barcode-saved{padding:11px;border-radius:12px;background:#651321;color:#fff;font-weight:950;font-size:12px;margin:8px 0}.barcode-saved.green{background:#14532d;color:#bbf7d0}.barcode-continue{width:100%;background:linear-gradient(135deg,#4ade80,#15803d);color:#052e16}.barcode-continue:disabled{opacity:.35}.robot-green{background:linear-gradient(145deg,#86efac,#16a34a)!important;box-shadow:0 0 32px #22c55e!important;color:#052e16!important}@media(max-width:600px){.barcode-card{padding:14px}.barcode-preview{width:100%;aspect-ratio:4/3}.barcode-actions button{font-size:11px}}.robotIndicator{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border-radius:999px;background:#641b25;color:#fecaca;font-size:11px;font-weight:900}.robotIndicator:before{content:"";width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 10px #ef4444}.robotIndicator.green{background:#14532d;color:#bbf7d0}.robotIndicator.green:before{background:#4ade80;box-shadow:0 0 12px #4ade80}</style></head><body>
+
+<div class="mode-overlay" id="modeOverlay"><div class="mode-window"><div class="mode-head"><div><h2>OWL CONTROL</h2><p>Choose a control layout or launch a mission.</p></div><div class="logo">O</div></div><div class="mode-grid"><button class="mode-tile" data-mode="full"><div class="mode-icon">🎛️</div><strong>Full control panel</strong><span>Complete robot controls, live sensor tracker, speed settings and explore tools.</span></button><button class="mode-tile" data-mode="phone"><div class="mode-icon">📱</div><strong>Phone mode</strong><span>Simple remote control and live front-sensor tracker.</span></button><button class="mode-tile" data-mode="game"><div class="mode-icon">🚨</div><strong>Prison Escape</strong><span>Disable the alarm, push through the door, escape and secure the door.</span></button></div></div></div>
+<div class="prison-game" id="prisonGame"><div class="game-top"><button id="gameBack">← CONTROL MODES</button><div><b>PRISON ESCAPE</b><small>OWL ROBOT MISSION</small></div><span class="game-status" id="gameStatus">ALARM ACTIVE</span></div><div class="game-setup" id="gameSetup"><div class="setup-card barcode-card"><div class="setup-kicker">PRISON ESCAPE · SECURITY SCAN</div><h1>Scan the alarm barcode</h1><p>Use this tablet’s <b>front camera</b> to scan the barcode <b>BN - 00000011</b>. A successful scan saves the unlock on this tablet and turns the robot indicator green.</p><div class="barcode-preview"><video id="barcodeVideo" autoplay muted playsinline></video><div id="barcodePlaceholder">FRONT CAMERA READY</div></div><div class="barcode-status" id="barcodeStatus">Barcode required: BN - 00000011</div><div class="barcode-actions"><button id="startBarcodeScan">START FRONT CAMERA SCANNER</button><button id="stopBarcodeScan" disabled>STOP CAMERA</button></div><div class="barcode-saved" id="barcodeSaved">ALARM ACTIVE · ROBOT INDICATOR RED</div><div class="robotIndicator" id="robotIndicator">ROBOT RED</div><button class="barcode-continue" id="startMappedGame" disabled>CONTINUE TO MISSION →</button></div></div><div class="game-layout" id="gameLayout" style="display:none"><section class="game-scene game-live"><div class="live-mark"><span class="live-dot"></span> REAL-WORLD PRISON SETUP</div><div class="escape-grid live-grid" id="liveGrid" aria-label="Live prison escape grid"></div><div class="grid-legend"><span>● ROBOT</span><span>◆ ALARM POINT</span></div><h2>Prison Escape</h2><p>Follow the grid to the alarm-disable point you marked in setup.</p><div class="game-distance" id="gameDistance">CONNECT ROBOT TO BEGIN</div></section><section class="game-mission"><div class="mission-progress"><span id="missionStep">MISSION 1 OF 4</span><div><i id="missionBar"></i></div></div><h2 id="missionTitle">Disable the alarm</h2><p id="missionText">Drive close to the red alarm target. Confirm the target only when the robot is within 3 cm. The standard mBot sensor cannot identify colour, so this step uses close-range confirmation.</p><div class="game-actions"><button class="game-primary" id="gameCheck">CHECK DISTANCE</button><button class="game-primary" id="gameWhiteScan" style="display:none">SCAN FOR WHITE PAPER</button><button id="gameConfirm">CONFIRM TARGET</button><button id="gamePush">PUSH DOOR</button><button id="gameLock">LOCK DOOR</button><button id="gameStop">STOP ROBOT</button></div><div class="game-drive"><button data-game-move="forward">↑</button><div><button data-game-move="left">←</button><button data-game-move="backward">↓</button><button data-game-move="right">→</button></div></div><p class="game-note" id="gameNote">Bluetooth control needs a connected mBot. Door opening and locking are represented in the mission unless you add a suitable physical actuator.</p></section></div></div>
+<div class="mode-panel" id="codePanel"><div class="mode-panel-inner"><div class="panel-top"><h2>🧩 Code your mBot</h2><button data-back>← MODES</button></div><p class="code-hint">Add simple action blocks to make a program. Connect your robot before running. Keep the program short and test in a clear space.</p><div class="code-row"><select id="codeAction"><option value="forward">Move forward</option><option value="backward">Move backward</option><option value="left">Turn left</option><option value="right">Turn right</option><option value="beep">Play beep</option><option value="wait">Wait</option><option value="stop">Stop</option></select><select id="codeDuration"><option value="300">0.3 seconds</option><option value="600" selected>0.6 seconds</option><option value="1000">1 second</option><option value="1500">1.5 seconds</option></select><button id="addCode">＋ ADD BLOCK</button></div><div class="code-list" id="codeList"><div class="code-step">Your program is empty. Add a block above.</div></div><div class="code-actions"><button class="primary" id="runCode">▶ RUN PROGRAM</button><button id="clearCode">CLEAR</button><button id="stopCode">■ STOP</button></div><p class="code-hint" id="codeStatus">Ready to build.</p></div></div>
+<div class="shell">
+<header><div class="brand"><div class="logo">O</div><div><h1>OWL CONTROL</h1><p>ROBOT NAVIGATION SYSTEM</p></div></div><div class="headright"><div class="status"><i class="dot" id="dot"></i><span id="status">NOT CONNECTED</span></div><button class="connect" id="connect">CONNECT</button><button class="disconnect" id="disconnect" disabled>DISCONNECT</button><button class="disconnect" id="modeMenu">MODES</button><button class="disconnect" id="dualWindow">2 SCREENS</button><button class="disconnect" id="fullscreen">⛶ FULLSCREEN</button></div></header>
+<div class="desk">
+<section class="card drivecard"><div class="cardtitle"><h2>Manual drive</h2><span class="eyebrow">HOLD TO MOVE</span></div><div class="pad">
+<span class="blank"></span><button data-move="forward" aria-label="Forward">↑</button><span class="blank"></span>
+<button data-move="left" aria-label="Turn left">←</button><button class="center" id="stop">STOP</button><button data-move="right" aria-label="Turn right">→</button>
+<span class="blank"></span><button data-move="backward" aria-label="Reverse">↓</button><span class="blank"></span>
+</div><p class="drivehint">Release any direction to brake immediately</p></section>
+<div class="centercol"><section class="card explorecard" id="explorecard"><div class="cardtitle" style="width:100%"><h2>Autonomous explore</h2><span class="eyebrow" id="modeLabel">STANDBY</span></div><div class="alertbar" id="alertbar" role="status" aria-live="assertive"><span class="alerticon">!</span><span id="alertText">SENSOR READY · NO OBSTACLE DETECTED</span></div><div class="radar" aria-label="Live top-down sensor view"><div class="bot" id="mapBot">▲</div><i class="obstacle" id="obstacle"></i></div><div class="mapreadout"><span id="mapPosition">POSITION EST. · X 0.0 / Y 0.0</span><b id="mapReading">LIVE SENSOR · —</b></div><canvas id="roomMap" width="320" height="180" aria-label="Approximate room scan map"></canvas><div class="exploretitle" id="exploreTitle">Ready to explore</div><div class="exploresub" id="exploreText">The robot will move forward, check its front sensor and turn on the spot when something is in the way.</div><div class="exploreactions"><button class="start" id="scanRoom" disabled>⌖ SCAN ROOM</button><button class="start" id="explore" disabled>▶ START EXPLORING</button><button class="knockdown" id="knockdown" disabled>◆ TRY KNOCKDOWN</button><button class="returnhome" id="returnHome" disabled>↶ RETURN TO START</button><button class="alarmtoggle" id="alarmToggle" type="button" aria-pressed="true">🔔 ALARM ON</button><button class="halt" id="stopExplore" disabled>■ STOP</button></div></section>
+<div class="bottommetrics"><div class="metric"><span>FRONT DISTANCE</span><strong id="distance">—</strong><small>centimetres</small></div><div class="metric"><span>LIVE SENSOR</span><strong id="robotName" style="font-size:17px">mBot 1</strong><small id="sensorState">Sensor waiting</small></div></div></div>
+<aside class="side"><section class="card"><div class="cardtitle"><h2>Robot setup</h2><span class="eyebrow">DEVICE</span></div><select class="robotpick" id="model"><option value="mbot1">mBot 1 · mCore</option><option value="mbot2">mBot2 · CyberPi</option></select><div class="setting"><div class="settinghead"><label for="speed">Drive power</label><strong><span id="speedValue">35</span>%</strong></div><input id="speed" type="range" min="15" max="70" value="35"></div><div class="quick"><button id="slow">SLOW MODE</button><button id="normal">NORMAL MODE</button></div><p class="safety">Test with the wheels raised first. Keep the robot supervised. Ultrasonic sensors cannot detect every object or guarantee collision prevention.</p><div class="log" id="log" aria-live="polite">Ready. Connect your mBot to begin.</div></section></aside>
+</div><footer class="foot"><span>OWL ROBOTICS • BLUETOOTH CONTROL</span><span>EMERGENCY STOP READY</span></footer>
 </div>
-<div class="pair-overlay" id="pairOverlay" role="dialog" aria-modal="true" aria-labelledby="pairTitle"><div class="pair-card"><button class="pair-close" id="pairClose" aria-label="Close pairing window">×</button><div class="pair-orb" id="pairOrb">O</div><h2 class="pair-title" id="pairTitle">Find your mBot</h2><p class="pair-copy" id="pairCopy">OWL is ready to pair. Choose your robot in the Bluetooth window that Chrome opens.</p><div class="pair-status" id="pairStatus"><i></i><span>READY TO PAIR</span></div><div class="pair-actions"><button class="btn soft" id="pairCancel">Cancel</button><button class="btn primary" id="pairDone" hidden>Done</button></div><p class="pair-tip" id="pairTip">Your browser controls the secure device picker.</p></div></div><script>
+<script>
 (()=>{
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);let device=null,server=null,writeChar=null,notifyChar=null,connected=false,exploring=false,knocking=false,returningHome=false,scanningRoom=false,sensorReading=false,motorsActive=false,impactAlarmPlaying=false,lastImpactAlarmAt=0,moveTimer=null,autoTimer=null,sensorTimer=null,requestId=1,turnDirection=1,audioCtx=null,obstacleAlertAt=0,poseX=0,poseY=0,heading=0,lastSensorDistance=null,alarmDistanceLatched=false,pathHistory=[],roomScan=[];const impactAlarm=new Audio('https://home.rohansweb.co.uk/Owl/8footdino_on_scratch-alarm-301729.mp3');impactAlarm.preload='auto';impactAlarm.load();
 const SERVICE='0000ffe1-0000-1000-8000-00805f9b34fb',WRITE='0000ffe3-0000-1000-8000-00805f9b34fb',NOTIFY='0000ffe2-0000-1000-8000-00805f9b34fb';
-let device=null,server=null,writeChar=null,notifyChar=null,connected=false,requestId=1,moveTimer=null,sensorTimer=null,activeButton=null,ultrasonicPort=3,motionBusy=false,activeDirection=null,alarmTimer=null,audioCtx=null,alarmOn=false;
-const ALERT_AUDIO_URL='https://home.rohansweb.co.uk/Owl/8footdino_on_scratch-alarm-301729.mp3';
-const alertAudio=new Audio(ALERT_AUDIO_URL);alertAudio.preload='auto';alertAudio.loop=true;alertAudio.volume=0.9;
-let exploring=false,exploreRun=0;
-function log(message){$('log').textContent=new Date().toLocaleTimeString()+'  '+message+'\n'+$('log').textContent.slice(0,1000)}
-function status(message,on=false){$('status').textContent=message;$('dot').classList.toggle('on',on)}
-function packet(bytes){return new Uint8Array([0xff,0x55,bytes.length,...bytes])}
-async function send(bytes){if(!writeChar||!connected)throw Error('Robot is not connected');await writeChar.writeValue(packet(bytes))}
-function int16(n){n=Math.max(-255,Math.min(255,Math.round(n)));return[n&255,(n>>8)&255]}
-async function motors(left,right){await send([requestId++&255,2,10,9,...int16(left)]);await send([requestId++&255,2,10,10,...int16(right)])}
-async function stopMotors(){if(!connected)return;try{await motors(0,0)}catch(e){log('Stop command failed: '+e.message)}}
-function speed(){return Math.round(Number($('speed').value)*2.55)}
-async function drive(direction){if(!connected)return;const p=speed();let l=0,r=0;if(direction==='forward'){l=-p;r=p}else if(direction==='backward'){l=p;r=-p}else if(direction==='left'){l=-Math.max(12,Math.round(p/5));r=p}else if(direction==='right'){l=-p;r=Math.max(12,Math.round(p/5))}await motors(l,r)}
-async function readDistance(port=ultrasonicPort){
- if(!connected||!notifyChar)return null;
- const id=requestId++&255;
- return new Promise(async resolve=>{
-  let done=false;
-  const finish=v=>{if(done)return;done=true;clearTimeout(timeout);notifyChar.removeEventListener('characteristicvaluechanged',handler);resolve(v)};
-  const timeout=setTimeout(()=>finish(null),1100);
-  const handler=e=>{
-   const a=new Uint8Array(e.target.value.buffer,e.target.value.byteOffset,e.target.value.byteLength);
-   for(let i=0;i+4<a.length;i++){
-    if(a[i]!==0xff||a[i+1]!==0x55||a[i+2]!==id)continue;
-    const type=a[i+3];
-    if(type===2&&i+8<=a.length){const v=new DataView(a.buffer,a.byteOffset+i+4,4).getFloat32(0,true);finish(Number.isFinite(v)&&v>=0&&v<=500?v:null);return}
-    if(type===1&&i+5<=a.length){finish(a[i+4]);return}
+
+let activeMode='full',alarmEnabled=true,musicPlaying=false,codeSteps=[],codeRunning=false,approachRunning=false;
+function showMode(mode){if(mode==='game'&&gameStage>=4){gameStage=0;$('gameDoor').classList.remove('open');$('gameTarget').style.opacity='1'}const phoneDevice=window.matchMedia('(max-width:650px)').matches;if(phoneDevice&&mode!=='game')mode='phone';activeMode=mode;$('modeOverlay').classList.add('hidden');$('prisonGame').style.display=mode==='game'?'block':'none';document.querySelector('.shell').style.display=mode==='game'?'none':'grid';if(mode==='game'){$('gameSetup').classList.remove('hidden');$('gameLayout').style.display='none';updateBarcodeState();document.body.classList.remove('phone-mode');updateGameUI();return}document.body.classList.toggle('phone-mode',mode==='phone');document.querySelector('.desk').style.display='grid';document.querySelector('.drivecard').style.display='flex';document.querySelector('.centercol').style.display='grid';document.querySelector('.side').style.display=mode==='full'?'flex':'none';document.querySelector('.desk').style.gridTemplateColumns=mode==='phone'?'minmax(0,1fr)':'minmax(270px,.9fr) minmax(340px,1.2fr) minmax(245px,.8fr)';$('exploreTitle').textContent=mode==='phone'?'Live front tracker':'Ready to explore';$('exploreText').textContent=mode==='phone'?'Front distance sensor':'The robot will move forward, check its front sensor and turn on the spot when something is in the way.'}
+let trackerWindow=null,trackerSyncTimer=null;
+function openDualWindow(){
+ if(window.matchMedia('(max-width:650px)').matches){log('Second-screen mode is available on desktop and tablets.');return}
+ if(trackerWindow&&!trackerWindow.closed){trackerWindow.focus();return}
+ trackerWindow=window.open('about:blank','owl_tracker_window','popup,width=620,height=850,resizable=yes,scrollbars=no');
+ if(!trackerWindow){log('The browser blocked the second window. Allow pop-ups for this site and try again.');return}
+ const styles=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
+ trackerWindow.document.open();
+ trackerWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Owl · Tracker screen</title><style>'+styles+'html,body{height:100%;overflow:auto}body{padding:14px;background:#030d07}.centercol{width:100%;height:calc(100vh - 28px);grid-template-rows:minmax(0,1fr) auto}.card{min-height:0}.explorecard{min-height:0}.second-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;color:#dcfce7;font:800 13px system-ui;letter-spacing:.08em}.second-head small{color:#8fa1b8;font-weight:500;letter-spacing:0}.centercol .exploreactions button{cursor:pointer}</style></head><body><div class="second-head"><span>OWL · LIVE TRACKER</span><small>Synced with control window</small></div><main id="trackerMount"></main></body></html>');
+ trackerWindow.document.close();
+ const mainPanel=document.querySelector('.centercol'),mount=trackerWindow.document.getElementById('trackerMount');
+ function syncTracker(){
+  if(!trackerWindow||trackerWindow.closed){closeDualWindow();return}
+  mount.innerHTML=mainPanel.innerHTML;
+  ['explore','knockdown','returnHome','scanRoom','stopExplore'].forEach(id=>{const b=mount.querySelector('#'+id);if(b)b.addEventListener('click',()=>{const source=document.getElementById(id);if(source&&!source.disabled)source.click()})});
+ }
+ syncTracker();trackerSyncTimer=setInterval(syncTracker,250);
+ mainPanel.style.display='none';
+ trackerWindow.addEventListener('beforeunload',closeDualWindow);
+ log('Second screen opened. Manual driving stays in this window; tracker and explore controls are on the second screen.');
+}
+function closeDualWindow(){
+ clearInterval(trackerSyncTimer);trackerSyncTimer=null;
+ const p=document.querySelector('.centercol');if(p)p.style.display='grid';
+ trackerWindow=null;
+}
+$('dualWindow').addEventListener('click',openDualWindow);
+function showChooser(){$('gameSetup').classList.add('hidden');$('gameLayout').style.display='none';$('prisonGame').style.display='none';document.querySelector('.shell').style.display='grid';$('modeOverlay').classList.remove('hidden')}
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>showMode(b.dataset.mode)));
+// Phones are locked to Phone Mode in both orientations. Tablets and desktops can choose either layout.
+const phoneQuery=window.matchMedia('(max-width:650px)');
+function applyDeviceMode(){if(phoneQuery.matches){$('modeMenu').style.display='';showMode('phone')}else{$('modeMenu').style.display='';showChooser()}}
+applyDeviceMode();
+if(phoneQuery.addEventListener)phoneQuery.addEventListener('change',applyDeviceMode);else phoneQuery.addListener(applyDeviceMode);
+$('modeMenu').addEventListener('click',showChooser);document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',showChooser));
+
+
+// Music controls were removed; do not initialise the old piano UI.
+
+let gameStage=0,gameDistance=null,gameMoveTimer=null,whiteScanTimer=null,whiteScanActive=false,whiteHits=0,lastLineValue=null;
+const ALARM_BARCODE='BN00000011';
+let barcodeStream=null,barcodeFrame=null,barcodeDetector=null,alarmBarcodeSaved=localStorage.getItem('owl_alarm_barcode')===ALARM_BARCODE;
+function updateBarcodeState(){
+ const saved=alarmBarcodeSaved;
+ $('barcodeSaved').textContent=saved?'ALARM DISABLED · ROBOT INDICATOR GREEN':'ALARM ACTIVE · ROBOT INDICATOR RED';
+ $('barcodeSaved').classList.toggle('green',saved);
+ $('gameStatus').textContent=saved?'ALARM DISABLED':'ALARM ACTIVE';
+ const robotIndicator=$('robotIndicator');if(robotIndicator){robotIndicator.classList.toggle('green',saved);robotIndicator.textContent=saved?'ROBOT GREEN':'ROBOT RED';}
+ $('startMappedGame').disabled=!saved;
+}
+function normaliseBarcode(value){return String(value||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+async function stopBarcodeCamera(){
+ if(barcodeFrame!==null){cancelAnimationFrame(barcodeFrame);barcodeFrame=null}
+ if(barcodeStream){barcodeStream.getTracks().forEach(t=>t.stop());barcodeStream=null}
+ const video=$('barcodeVideo');if(video)video.srcObject=null;
+ $('startBarcodeScan').disabled=false;$('stopBarcodeScan').disabled=true;
+}
+async function acceptAlarmBarcode(value){
+ if(normaliseBarcode(value)!==ALARM_BARCODE)return false;
+ alarmBarcodeSaved=true;localStorage.setItem('owl_alarm_barcode',ALARM_BARCODE);
+ $('barcodeStatus').textContent='MATCH FOUND: '+value;
+ updateBarcodeState();await stopBarcodeCamera();
+ $('gameNote').textContent='Barcode accepted. Alarm disabled on this tablet; robot indicator is green.';
+ log('Prison Escape: BN-00000011 barcode accepted; alarm unlock saved on this tablet.');
+ return true;
+}
+async function startBarcodeCamera(){
+ if(!('BarcodeDetector' in window)){ $('barcodeStatus').textContent='Barcode scanning is not supported in this browser. Use a recent Chrome browser.';return }
+ try{
+  barcodeDetector=new BarcodeDetector({formats:['code_128','code_39','ean_13','ean_8','qr_code','upc_a','upc_e']});
+  barcodeStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'user'},width:{ideal:1280},height:{ideal:720}},audio:false});
+  const video=$('barcodeVideo');video.srcObject=barcodeStream;await video.play();
+  $('barcodePlaceholder').style.display='none';$('startBarcodeScan').disabled=true;$('stopBarcodeScan').disabled=false;
+  $('barcodeStatus').textContent='Scanning with FRONT camera… hold BN - 00000011 in view.';
+  const scan=async()=>{
+   if(!barcodeStream)return;
+   try{const codes=await barcodeDetector.detect(video);for(const code of codes){if(await acceptAlarmBarcode(code.rawValue))return}}
+   catch(e){$('barcodeStatus').textContent='Camera scan error: '+e.message}
+   if(barcodeStream)barcodeFrame=requestAnimationFrame(scan);
+  };scan();
+ }catch(e){$('barcodeStatus').textContent='Could not start front camera: '+e.message;await stopBarcodeCamera()}
+}
+$('startBarcodeScan').addEventListener('click',startBarcodeCamera);
+$('stopBarcodeScan').addEventListener('click',stopBarcodeCamera);
+$('startMappedGame').addEventListener('click',()=>{if(!alarmBarcodeSaved)return;gameStage=1;stopWhiteScan();$('gameSetup').classList.add('hidden');$('gameLayout').style.display='grid';updateGameUI();$('gameNote').textContent='Barcode verified. Alarm disabled. Push the prison door to continue.';});
+window.addEventListener('storage',e=>{if(e.key==='owl_alarm_barcode'){alarmBarcodeSaved=e.newValue===ALARM_BARCODE;updateBarcodeState()}});
+updateBarcodeState();
+
+ const gameStages=[
+ {title:'Find the white paper',text:'Place white paper underneath the two line sensors, then start the white-paper scan. The mBot line follower is on port 2.'},
+ {title:'Push the prison door',text:'Use PUSH DOOR for a short, controlled motor push. The door animation is a game simulation; the mBot has no door actuator.'},
+ {title:'Escape the prison',text:'The alarm is disabled and the door is open. Drive away from the prison and reach the escape zone.'},
+ {title:'Lock the door',text:'Return to the door area and lock it in the game to complete the escape mission.'}
+];
+function updateGameUI(){const st=gameStages[gameStage];$('missionStep').textContent='MISSION '+(gameStage+1)+' OF 4';$('missionBar').style.width=(gameStage*25)+'%';$('missionTitle').textContent=st.title;$('missionText').textContent=st.text;$('gameStatus').textContent=gameStage===0?'ALARM ACTIVE':gameStage===3?'MISSION COMPLETE':'ALARM DISABLED';$('gameStatus').style.background=gameStage===0?'#651d1d':'#14532d';$('gameConfirm').disabled=gameStage!==0;$('gamePush').disabled=gameStage!==1;$('gameLock').disabled=gameStage!==3;$('gameCheck').disabled=gameStage!==0;$('gameWhiteScan').disabled=gameStage!==0;$('gameDistance').textContent=connected?(gameDistance==null?'DISTANCE: CHECKING…':'DISTANCE: '+gameDistance.toFixed(1)+' CM'):'CONNECT ROBOT TO BEGIN';$('gameNote').textContent=gameStage===0?'Use SCAN FOR WHITE PAPER. Both underside line sensors must see a bright surface (reading 3) several times. It detects reflectivity, not colour.':gameStage===3?'Door lock completed in the game. A physical lock needs a separate actuator.':'Bluetooth drive is live when connected. Keep the robot in a clear, lightweight test area.'}
+async function gameCheckDistance(){if(!connected){$('gameNote').textContent='Connect the mBot first, then check the distance.';return}gameDistance=await refreshDistance();updateGameUI();if(gameDistance==null)$('gameNote').textContent='No valid ultrasonic reading. Check the sensor connection and try again.';else if(gameDistance>3)$('gameNote').textContent='Too far from the target. Move closer; confirmation unlocks at 3 cm or less.';else $('gameNote').textContent='Close enough. Confirm the target to disable the alarm.'}
+
+ async function readLineFollower(){
+  if(!connected||!notifyChar)return null;
+  const id=requestId++&255;
+  return new Promise(async resolve=>{
+   let done=false;
+   const finish=v=>{if(done)return;done=true;clearTimeout(timeout);notifyChar.removeEventListener('characteristicvaluechanged',handler);resolve(v)};
+   const timeout=setTimeout(()=>finish(null),700);
+   const handler=e=>{
+    const a=new Uint8Array(e.target.value.buffer,e.target.value.byteOffset,e.target.value.byteLength);
+    for(let i=0;i+5<=a.length;i++){
+     if(a[i]===0xff&&a[i+1]===0x55&&a[i+2]===id){
+      if(a[i+3]===1&&a[i+4]<=3){finish(a[i+4]);return}
+      if(a[i+3]===2&&i+6<=a.length){const v=a[i+4];if(v<=3){finish(v);return}}
+     }
+    }
+   };
+   notifyChar.addEventListener('characteristicvaluechanged',handler);
+   try{await send([id,1,17,2])}catch(e){finish(null)}
+  });
+ }
+ function stopWhiteScan(){clearInterval(whiteScanTimer);whiteScanTimer=null;whiteScanActive=false;whiteHits=0}
+ async function scanWhitePaper(){
+  if(!connected){$('gameNote').textContent='Connect the mBot first.';return}
+  if(whiteScanActive){stopWhiteScan();$('gameWhiteScan').textContent='SCAN FOR WHITE PAPER';$('gameNote').textContent='White-paper scan paused.';return}
+  whiteScanActive=true;whiteHits=0;$('gameWhiteScan').textContent='STOP SCANNING';$('gameNote').textContent='Scanning line follower on port 2… move white paper directly underneath, 1–2 cm away.';
+  const sample=async()=>{
+   if(!whiteScanActive||gameStage!==0||!connected)return;
+   const v=await readLineFollower();lastLineValue=v;
+   $('gameDistance').textContent=v===null?'LINE SENSOR: NO REPLY':'LINE SENSOR: '+v+' · '+(['BOTH DARK','LEFT BRIGHT','RIGHT BRIGHT','BOTH BRIGHT'][v]);
+   if(v===3){whiteHits++;$('gameNote').textContent='Bright surface detected ('+whiteHits+'/4). Keep the paper underneath both sensors.'}
+   else{whiteHits=0;$('gameNote').textContent=v===null?'No line-sensor reply. Check the line follower cable is in mCore port 2.':'Not both bright yet. Move the white paper directly under both sensors.'}
+   if(whiteHits>=4){
+    stopWhiteScan();gameStage=1;updateGameUI();
+    $('gameNote').textContent='WHITE PAPER DETECTED — alarm disabled. Both sensors returned the bright-surface reading four times.';
+    log('Prison Escape: white paper detected underneath line follower; alarm disabled.');
    }
   };
-  notifyChar.addEventListener('characteristicvaluechanged',handler);
-  try{await send([id,1,1,port])}catch(e){finish(null)}
- });
-}
-async function refreshDistance(){const d=await readDistance();if(d===null){$('distance').textContent='—';$('sensorState').textContent='SENSOR NOT RESPONDING';$('alert').textContent='No distance reading. Check the ultrasonic sensor is connected to mCore port '+ultrasonicPort+'.';$('alert').classList.remove('warning');document.body.classList.remove('obstacle-warning');stopAlarm();return} $('distance').textContent=d.toFixed(1);if(d<=20){$('sensorState').textContent='OBSTACLE AHEAD';$('alert').textContent='OBSTACLE AHEAD · '+d.toFixed(1)+' cm · STOP';$('alert').classList.add('warning');document.body.classList.add('obstacle-warning');if(d<3)startAlarm();else stopAlarm();if(activeDirection==='forward'){emergencyStop();$('scanResult').textContent='Forward movement stopped automatically: obstacle detected.';log('Safety stop: obstacle at '+d.toFixed(1)+' cm.')}}else{$('sensorState').textContent='SENSOR ONLINE';$('alert').textContent='Path clear · scanning for obstacles';$('alert').classList.remove('warning');document.body.classList.remove('obstacle-warning');stopAlarm()}}
-function startAlarm(){if(alarmOn)return;alarmOn=true;if(navigator.vibrate)navigator.vibrate([250,100,250]);try{alertAudio.currentTime=0;alertAudio.play().catch(e=>log('Alert MP3 could not play: '+e.message))}catch(e){log('Alert MP3 error: '+e.message)}if(connected)send([requestId++&255,2,34,0x70,0x03,0x90,0x01]).catch(()=>{})}
-function stopAlarm(){alarmOn=false;try{alertAudio.pause();alertAudio.currentTime=0}catch(e){}}
-function pairing(show){$('pairOverlay').classList.toggle('show',show)}
-function pairingState(kind,title,copy,label,tip){$('pairTitle').textContent=title;$('pairCopy').textContent=copy;$('pairStatus').querySelector('span').textContent=label;$('pairTip').textContent=tip||'';$('pairStatus').classList.toggle('success',kind==='success');$('pairOrb').classList.toggle('done',kind==='success');$('pairOrb').textContent=kind==='success'?'✓':'O';$('pairStatus').querySelector('i').style.display=kind==='success'?'none':'block';$('pairCancel').hidden=kind==='success';$('pairClose').hidden=kind==='connecting';$('pairDone').hidden=kind!=='success'}
-async function connect(){
- if(connected)return;
- if(!navigator.bluetooth){status('Bluetooth unavailable');log('Web Bluetooth is unavailable. Open this page in Chrome or Edge on a supported device.');pairing(true);pairingState('error','Bluetooth is unavailable','This browser or device does not support Web Bluetooth. Use Chrome or Edge on a supported device.','NOT SUPPORTED','');$('pairCancel').hidden=false;$('pairCancel').textContent='Close';return}
- if(!window.isSecureContext){status('HTTPS required');log('Bluetooth requires a secure HTTPS page.');pairing(true);pairingState('error','Secure connection required','Open the OWL controller using its HTTPS address.','HTTPS REQUIRED','');$('pairCancel').hidden=false;$('pairCancel').textContent='Close';return}
- $('connect').disabled=true;
- pairing(true);
- pairingState('search','Choose your mBot','Chrome will open its Bluetooth device picker. Select your mBot there and allow OWL to connect.','OPENING BLUETOOTH PICKER','The browser picker must be opened directly from your tap. Fullscreen is not required.');
- status('Choose a device');
- log('Opening the browser Bluetooth picker…');
- try{
-  // IMPORTANT: requestDevice must be called before any await so the browser
-  // still recognises the user's tap as the permission gesture.
-  const devicePromise=navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SERVICE]});
-  device=await devicePromise;
-  if(!device||!device.gatt)throw new Error('The selected device does not support Bluetooth LE.');
-  pairingState('connecting','Connecting to '+(device.name||'your mBot'),'Bluetooth permission was granted. OWL is now connecting to the robot.','CONNECTING…','Keep the mBot switched on and nearby.');
-  status('Connecting…');
-  device.removeEventListener('gattserverdisconnected',onDisconnect);
-  device.addEventListener('gattserverdisconnected',onDisconnect);
-  server=await device.gatt.connect();
-  const svc=await server.getPrimaryService(SERVICE);
-  writeChar=await svc.getCharacteristic(WRITE);
-  notifyChar=await svc.getCharacteristic(NOTIFY);
-  await notifyChar.startNotifications();
-  connected=true;
-  status('Connected',true);
-  $('connect').disabled=true;
-  $('disconnect').disabled=false;
-  $('robotName').textContent=device.name||'mBot connected';
-  $('sensorState').textContent='CHECKING SENSOR…';
-  log('Connected to '+(device.name||'mBot')+'. Checking ultrasonic sensor…');
-  await stopMotors();
-  let sensorFound=false;
-  for(const port of [3,4,2,1]){const test=await readDistance(port);if(test!==null){ultrasonicPort=port;sensorFound=true;$('scanResult').textContent='Ultrasonic sensor found on port '+port;log('Ultrasonic sensor detected on port '+port+'.');break}}
-  if(!sensorFound)log('No ultrasonic response on ports 3, 4, 2 or 1.');
-  await refreshDistance();
-  clearInterval(sensorTimer);
-  sensorTimer=setInterval(()=>refreshDistance().catch(e=>log('Sensor error: '+e.message)),850);
-  pairingState('success','You are connected!',(device.name||'Your mBot')+' is ready. Drive using the direction pad.','ROBOT CONNECTED','Bluetooth permission is now saved by your browser for this site.');
- }catch(e){
-  connected=false;writeChar=null;notifyChar=null;
-  status('Not connected');
-  $('connect').disabled=false;
-  $('disconnect').disabled=true;
-  const cancelled=e?.name==='NotFoundError'||e?.name==='AbortError';
-  const detail=e?.message||String(e);
-  let friendly=detail;
-  if(e?.name==='SecurityError')friendly='The browser blocked the Bluetooth request. Make sure this page is open over HTTPS and tap Connect robot again.';
-  else if(e?.name==='NetworkError')friendly='The robot could not be reached. Check that it is switched on, nearby, and not already connected to another device.';
-  else if(e?.name==='NotFoundError')friendly='No device was selected. Open the picker again and choose your mBot.';
-  pairingState('error',cancelled?'No robot selected':'Could not connect',cancelled?'The Bluetooth picker was closed or no device was selected. Tap Retry to open it again.':friendly,'NOT CONNECTED','Tap Retry to open the browser Bluetooth picker again.');
-  $('pairCancel').hidden=false;$('pairCancel').textContent='Close';
-  $('pairClose').hidden=false;
-  $('pairDone').hidden=true;
-  $('pairTip').textContent='If the picker did not appear, check browser Bluetooth permissions and try again.';
-  log((cancelled?'Bluetooth picker closed: ':'Connection failed: ')+detail);
-  if(device?.gatt?.connected)device.gatt.disconnect();
+  await sample();if(whiteScanActive)whiteScanTimer=setInterval(sample,300);
  }
+ $('gameWhiteScan').addEventListener('click',scanWhitePaper);
+
+ $('gameCheck').addEventListener('click',gameCheckDistance);
+$('gameConfirm').addEventListener('click',async()=>{await gameCheckDistance();if(gameDistance!==null&&gameDistance<=3){gameStage=1;$('gameTarget').style.opacity='.25';updateGameUI();log('Prison Escape: alarm target confirmed at '+gameDistance.toFixed(1)+' cm.')}});
+$('gamePush').addEventListener('click',async()=>{if(gameStage!==1)return;if(!connected){$('gameNote').textContent='Connect the mBot before using the push action.';return}try{$('gamePush').disabled=true;await motors(-105,105);await new Promise(resolve=>setTimeout(resolve,220));await stopMotors();$('gameDoor').classList.add('open');$('gameBot').style.left='36%';gameStage=2;updateGameUI();log('Prison Escape: door push action completed (door shown as a game simulation).')}catch(e){await stopMotors();$('gameNote').textContent='Push failed: '+e.message}finally{updateGameUI()}});
+$('gameLock').addEventListener('click',()=>{if(gameStage!==3)return;$('gameDoor').classList.remove('open');gameStage=4;$('missionStep').textContent='MISSION COMPLETE';$('missionBar').style.width='100%';$('missionTitle').textContent='You escaped!';$('missionText').textContent='The alarm is disabled, the prison door was pushed open, you escaped and the door is locked again.';$('gameStatus').textContent='ESCAPED';$('gameLock').disabled=true;$('gameNote').textContent='Great work. Press CONTROL MODES to play again.';log('Prison Escape mission completed.')});
+$('gameBack').addEventListener('click',()=>{stopWhiteScan();showChooser()});$('gameStop').addEventListener('click',async()=>{clearInterval(gameMoveTimer);await stopMotors();$('gameNote').textContent='Robot stopped.'});
+async function gameDrive(dir){if(!connected||gameStage===4)return;if(dir==='forward'){const mapped=mapDistanceAt(0);if(mapped!==null&&mapped<=25){await stopMotors();$('gameNote').textContent='Mapped obstacle ahead — turn before moving forward.';return}}estimateMove(dir);pathHistory.push(dir);if(pathHistory.length>500)pathHistory.shift();$('returnHome').disabled=false;const p=Math.min(255,Math.round(speed()*1.65));let l=0,r=0;if(dir==='forward'){l=-p;r=p}else if(dir==='backward'){l=p;r=-p}else if(dir==='left'){l=-p;r=-p}else if(dir==='right'){l=p;r=p}await motors(l,r)}
+document.querySelectorAll('[data-game-move]').forEach(b=>{let timer=null;const dir=b.dataset.gameMove;const start=async e=>{e.preventDefault();if(!connected){$('gameNote').textContent='Connect the mBot before driving.';return}if(gameStage===4)return;try{await gameDrive(dir);timer=setInterval(()=>gameDrive(dir).catch(()=>{}),150)}catch(err){$('gameNote').textContent=err.message}};const end=()=>{clearInterval(timer);stopMotors()};b.addEventListener('pointerdown',start);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,end))});
+
+function renderCode(){const box=$('codeList');box.innerHTML='';if(!codeSteps.length){box.innerHTML='<div class="code-step">Your program is empty. Add a block above.</div>';return}codeSteps.forEach((s,i)=>{const row=document.createElement('div');row.className='code-step';const label=document.createElement('span');label.textContent=(i+1)+'. '+s.action+' · '+(s.duration/1000)+'s';const del=document.createElement('button');del.textContent='✕';del.onclick=()=>{codeSteps.splice(i,1);renderCode()};row.append(label,del);box.append(row)})}
+$('addCode').addEventListener('click',()=>{codeSteps.push({action:$('codeAction').value,duration:Number($('codeDuration').value)});renderCode()});
+$('clearCode').addEventListener('click',()=>{codeSteps=[];renderCode();$('codeStatus').textContent='Program cleared.'});
+$('stopCode').addEventListener('click',async()=>{codeRunning=false;await stopMotors();$('codeStatus').textContent='Stopped.'});
+$('runCode').addEventListener('click',async()=>{if(!connected){$('codeStatus').textContent='Connect your mBot first.';return}if(codeRunning||!codeSteps.length)return;codeRunning=true;$('codeStatus').textContent='Running program…';try{for(const s of [...codeSteps]){if(!codeRunning)break;const p=speed();if(s.action==='forward')await motors(-p,p);else if(s.action==='backward')await motors(p,-p);else if(s.action==='left')await motors(-p,-p);else if(s.action==='right')await motors(p,p);else if(s.action==='beep'){await stopMotors();await playTone('C5',s.duration)}else if(s.action==='stop')await stopMotors();else await stopMotors();if(s.action!=='beep')await wait(s.duration);await stopMotors()}$('codeStatus').textContent=codeRunning?'Program complete.':'Program stopped.'}catch(e){$('codeStatus').textContent='Program error: '+e.message}finally{codeRunning=false;await stopMotors()}});
+function alertObstacle(d){const now=Date.now();$('alertbar').classList.add('danger');$('exploreTitle').textContent='OBSTACLE AHEAD';$('explorecard').classList.add('obstacle-alert');$('alertText').textContent='OBSTACLE AHEAD'+(d===null?' · SENSOR UNCERTAIN':' · '+d.toFixed(0)+' CM')+' · STOPPED';if(now-obstacleAlertAt>1800){obstacleAlertAt=now;try{if(navigator.vibrate)navigator.vibrate([180,90,180])}catch(e){}}}function clearObstacleAlert(){$('alertbar').classList.remove('danger');$('explorecard').classList.remove('obstacle-alert');$('alertText').textContent='SENSOR ACTIVE · PATH CLEAR'}function log(s){$('log').textContent=new Date().toLocaleTimeString()+'  '+s+'\n'+$('log').textContent.slice(0,380)}
+function status(s,on=false){$('status').textContent=s.toUpperCase();$('dot').classList.toggle('on',on)}
+function unlockImpactAlarm(){try{impactAlarm.muted=true;impactAlarm.currentTime=0;const p=impactAlarm.play();if(p&&typeof p.then==='function')p.then(()=>{impactAlarm.pause();impactAlarm.currentTime=0;impactAlarm.muted=false}).catch(e=>{impactAlarm.muted=false;log('Alarm audio could not be unlocked: '+e.message)})}catch(e){impactAlarm.muted=false;log('Alarm audio unlock failed: '+e.message)}}
+function stopImpactAlarm(){if(!impactAlarm.paused){impactAlarm.pause();impactAlarm.currentTime=0;log('Obstacle clear · alarm stopped.')}impactAlarmPlaying=false}
+function playImpactAlarm(){const now=Date.now();if(now-lastImpactAlarmAt<2500||impactAlarmPlaying)return;lastImpactAlarmAt=now;impactAlarmPlaying=true;try{impactAlarm.pause();impactAlarm.currentTime=0;impactAlarm.muted=false;const p=impactAlarm.play();if(p&&typeof p.then==='function')p.then(()=>{impactAlarmPlaying=false}).catch(e=>{impactAlarmPlaying=false;log('Device alarm could not play: '+e.message)}) ;else impactAlarmPlaying=false}catch(e){impactAlarmPlaying=false;log('Device alarm error: '+e.message)}}
+impactAlarm.addEventListener('error',()=>log('Alarm file failed to load from home.rohansweb.co.uk. Check that the MP3 URL is public and playable.'));
+function updateMap(d){
+ if(d!==null&&d>5){alarmDistanceLatched=false;stopImpactAlarm()}
+ if(alarmEnabled&&d!==null&&d<=3&&!alarmDistanceLatched){alarmDistanceLatched=true;log('VERY CLOSE OBSTACLE · '+d.toFixed(1)+' cm. Playing alarm on this device.');playImpactAlarm()}
+ lastSensorDistance=d;
+ if(d!==null&&d<=18){if(!document.body.classList.contains('obstacle-warning')){document.body.classList.add('obstacle-warning');$('alertText').textContent='OBSTACLE VERY CLOSE · '+d.toFixed(0)+' CM';$('alertbar').classList.add('danger');try{if(navigator.vibrate)navigator.vibrate([220,90,220])}catch(e){}}}else if(d!==null&&d>26){document.body.classList.remove('obstacle-warning');if(!exploring){$('alertbar').classList.remove('danger');$('alertText').textContent='SENSOR ACTIVE · PATH CLEAR'}}
+ const marker=$('obstacle'),bot=$('mapBot');
+ if(d===null){$('mapReading').textContent='LIVE SENSOR · NO DATA';marker.classList.remove('show');$('distance').textContent='—';$('sensorState').textContent='Sensor not responding';return}
+ $('mapReading').textContent='LIVE SENSOR · '+d.toFixed(1)+' CM';
+ $('distance').textContent=d.toFixed(1);
+ $('sensorState').textContent='Live · updating';
+ const radius= Math.max(12,Math.min(88,d/100*88));
+ const angle=(heading-90)*Math.PI/180;
+ marker.style.left=(50+Math.cos(angle)*radius)+'%';
+ marker.style.top=(50+Math.sin(angle)*radius)+'%';
+ marker.classList.toggle('show',d<120);
+ bot.style.transform='rotate('+heading+'deg)';
+ $('mapPosition').textContent='MOVE EST. · X '+poseX.toFixed(1)+' / Y '+poseY.toFixed(1);
 }
-let motionTimer=null,motionLast=null,motionEnabled=false,scanning=false;
+function estimateMove(direction){
+ if(direction==='forward'){poseX+=Math.sin(heading*Math.PI/180)*.25;poseY-=Math.cos(heading*Math.PI/180)*.25}
+ else if(direction==='backward'){poseX-=Math.sin(heading*Math.PI/180)*.25;poseY+=Math.cos(heading*Math.PI/180)*.25}
+ else if(direction==='left')heading=(heading-12+360)%360;
+ else if(direction==='right')heading=(heading+12)%360;
+ $('mapPosition').textContent='MOVE EST. · X '+poseX.toFixed(1)+' / Y '+poseY.toFixed(1);if(roomScan.length)drawRoomMap();
+}
+function startLiveSensor(){clearInterval(sensorTimer);sensorTimer=setInterval(async()=>{if(!connected||exploring||knocking||returningHome||scanningRoom||sensorReading)return;sensorReading=true;try{const d=await refreshDistance();updateMap(d)}finally{sensorReading=false}},850)}
+
+function packet(bytes){return new Uint8Array([0xff,0x55,bytes.length,...bytes])}
+async function send(bytes){if(!writeChar||!connected)throw Error('Robot is not connected');await writeChar.writeValue(packet(bytes))}
+function int16(n){n=Math.max(-255,Math.min(255,Math.round(n)));return [n&255,(n>>8)&255]}
+async function motors(left,right){motorsActive=left!==0||right!==0;await send([requestId++&255,2,10,9,...int16(left)]);await send([requestId++&255,2,10,10,...int16(right)])}
+async function stopMotors(){if(!connected)return;try{await motors(0,0)}catch(e){log('Stop command failed: '+e.message)}}
+function speed(){return Math.round(Number($('speed').value)*2.55)}
+// This mBot's motor polarity is opposite to the first draft: positive M1 and negative M2 drive forward.
+async function drive(direction){if(!connected||exploring||knocking||returningHome||scanningRoom)return;if(direction==='forward'){const mapped=mapDistanceAt(0);if(mapped!==null&&mapped<=25){await stopMotors();$('exploreTitle').textContent='Mapped obstacle · forward blocked';$('exploreText').textContent='The room scan shows an obstacle ahead. Turn toward a clear direction first.';log('Forward drive blocked by mapped obstacle at '+mapped.toFixed(0)+' cm.');return}}estimateMove(direction);pathHistory.push(direction);if(pathHistory.length>500)pathHistory.shift();$('returnHome').disabled=false;const s=speed();let l=0,r=0;if(direction==='forward'){l=-s;r=s}else if(direction==='backward'){l=s;r=-s}else if(direction==='left'){l=-s;r=-s}else if(direction==='right'){l=s;r=s}await motors(l,r)}
+async function readDistance(){if(!connected||!notifyChar)return null;const id=requestId++&255;return new Promise(async resolve=>{let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timeout);notifyChar.removeEventListener('characteristicvaluechanged',handler);resolve(v)};const timeout=setTimeout(()=>finish(null),650);const handler=e=>{const a=new Uint8Array(e.target.value.buffer,e.target.value.byteOffset,e.target.value.byteLength);for(let i=0;i+8<=a.length;i++){if(a[i]===0xff&&a[i+1]===0x55&&a[i+2]===id&&a[i+3]===2){const v=new DataView(a.buffer,a.byteOffset+i+4,4).getFloat32(0,true);finish(Number.isFinite(v)&&v>=0&&v<500?v:null);return}}};notifyChar.addEventListener('characteristicvaluechanged',handler);try{await send([id,1,1,3])}catch(e){finish(null)}})}
+async function refreshDistance(){try{const d=await readDistance();updateMap(d);return d}catch(e){updateMap(null);return null}}
+async function connect(){unlockImpactAlarm();if($('model').value==='mbot2'){log('mBot2 CyberPi support is not available in this build yet.');return}if(!navigator.bluetooth){status('Bluetooth unavailable');log('Web Bluetooth is unavailable in this browser. Open this site in Chrome or Edge over HTTPS, then try again.');return}if(!window.isSecureContext){status('HTTPS required');log('Bluetooth requires a secure HTTPS page. Open the GitHub Pages HTTPS address.');return}try{$('connect').disabled=true;status('Choose your mBot…');log('Opening Bluetooth device picker…');device=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SERVICE]});if(!device||!device.gatt)throw Error('The selected device does not support Bluetooth LE.');device.addEventListener('gattserverdisconnected',onDisconnect);status('Connecting…');server=await device.gatt.connect();status('Finding mCore…');const svc=await server.getPrimaryService(SERVICE);writeChar=await svc.getCharacteristic(WRITE);try{notifyChar=await svc.getCharacteristic(NOTIFY);await notifyChar.startNotifications()}catch(e){notifyChar=null;log('Connected, but ultrasonic notifications are unavailable: '+e.message)}connected=true;poseX=0;poseY=0;heading=0;status('Connected',true);$('connect').disabled=true;$('disconnect').disabled=false;$('explore').disabled=!notifyChar;$('knockdown').disabled=!notifyChar;$('returnHome').disabled=true;$('scanRoom').disabled=!notifyChar;$('sensorState').textContent=notifyChar?'Checking sensor…':'No sensor';$('robotName').textContent=device.name||'mBot 1';log('Bluetooth connected to '+(device.name||'device')+'. Checking ultrasonic sensor on mCore port 3…');await stopMotors();const initialDistance=await refreshDistance();if(initialDistance===null){$('sensorState').textContent='No sensor response';$('explore').disabled=true;$('knockdown').disabled=true;$('scanRoom').disabled=true;log('Bluetooth connected, but the ultrasonic sensor did not reply. Check its cable/port 3 and mCore firmware.')}else{$('sensorState').textContent='Ultrasonic ready';$('explore').disabled=false;$('knockdown').disabled=false;$('scanRoom').disabled=false;log('Ultrasonic sensor responding: '+initialDistance.toFixed(1)+' cm. Live sensor view started.');startLiveSensor()}}catch(e){connected=false;writeChar=null;notifyChar=null;status('Not connected');$('connect').disabled=false;log('Connection failed: '+(e?.message||String(e)));if(device?.gatt?.connected)device.gatt.disconnect();}}
+function onDisconnect(){stopWhiteScan();returningHome=false;scanningRoom=false;clearInterval(sensorTimer);document.body.classList.remove('obstacle-warning');connected=false;exploring=false;knocking=false;clearTimeout(autoTimer);clearInterval(moveTimer);writeChar=null;notifyChar=null;status('Disconnected');$('connect').disabled=false;$('disconnect').disabled=true;$('explore').disabled=true;$('knockdown').disabled=true;$('stopExplore').disabled=true;$('modeLabel').textContent='STANDBY';$('exploreTitle').textContent='Ready to explore';log('Bluetooth disconnected.')}
+async function disconnect(){await stopMotors();if(device?.gatt?.connected)device.gatt.disconnect();onDisconnect()}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function rotateAndCheck(){const turn=turnDirection;turnDirection*=-1;estimateMove(turn>0?'right':'left');await motors(turn*speed(),turn*speed());$('exploreTitle').textContent='Scanning for a clear route';$('exploreText').textContent='Turning in place. Repeated clear readings are required before moving.';await wait(560);await stopMotors();await wait(180);let clear=0,last=null;for(let i=0;i<3&&exploring;i++){last=await refreshDistance();if(last!==null&&last>45)clear++;else clear=0;if(clear>=2)return last;await wait(180)}return null}
+function mapDistanceAt(relativeAngle){
+ if(roomScan.length<8)return null;
+ let best=null,bestDelta=Infinity;
+ for(const p of roomScan){const a=((p.angle-heading+540)%360)-180;const delta=Math.abs(((a-relativeAngle+540)%360)-180);if(delta<bestDelta){bestDelta=delta;best=p.distance}}
+ return bestDelta<=13?best:null;
+}
+async function avoidMappedObstacle(){
+ const known=mapDistanceAt(0);
+ if(known===null||known>45)return false;
+ $('exploreTitle').textContent='Avoiding mapped obstacle';
+ $('exploreText').textContent='The room map already marks an obstacle ahead. Choosing a recorded clear direction without repeating the front check.';
+ let choice=null;
+ for(let a=-90;a<=90;a+=12){const d=mapDistanceAt(a);if(d!==null&&d>55&&(!choice||d>choice.distance))choice={angle:a,distance:d}}
+ if(!choice){await stopMotors();$('exploreTitle').textContent='No mapped clear route';$('exploreText').textContent='The scan shows no known clear direction. Robot remains stopped.';log('Map avoidance: no route with more than 55 cm recorded clearance.');await stopExplore();return true}
+ const steps=Math.round(choice.angle/12),sign=Math.sign(steps);
+ for(let i=0;i<Math.abs(steps)&&exploring;i++){await motors(sign*speed(),sign*speed());await wait(560);await stopMotors();heading=(heading+sign*12+360)%360}
+ if(!exploring)return true;
+ log('Map avoidance turned '+choice.angle+'° toward a scanned '+choice.distance.toFixed(0)+' cm opening.');
+ return true;
+}
+async function startExplore(){if(!connected||!notifyChar||knocking)return;const testDistance=await refreshDistance();if(testDistance===null){log('Explore cannot start: ultrasonic sensor did not return a valid reading. Check the sensor is on mCore port 3 and try reconnecting.');$('exploreTitle').textContent='Sensor not responding';$('exploreText').textContent='Check the ultrasonic sensor connection and reconnect before exploring.';return}try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume()}catch(e){}exploring=true;turnDirection=1;clearObstacleAlert();$('explore').disabled=true;$('stopExplore').disabled=false;$('modeLabel').textContent='EXPLORING';$('exploreTitle').textContent='Exploring';$('exploreText').textContent='Moving forward and checking for obstacles.';log('Explore mode started.');await exploreStep()}
+async function exploreStep(){if(!exploring||!connected)return;try{if(await avoidMappedObstacle()){if(exploring)autoTimer=setTimeout(exploreStep,80);return}const d=await refreshDistance();if(!exploring)return;if(d===null){updateMap(null);alertObstacle(null);log('Ultrasonic sensor stopped responding — fail-safe stop.');await stopExplore();return}if(d<=38){alertObstacle(d);$('obstacle').classList.add('show');await stopMotors();$('exploreTitle').textContent='Obstacle detected';$('exploreText').textContent='Stopped. Scanning by turning in place; forward motion is locked until the route is confirmed clear.';let found=false;for(let attempt=0;attempt<12&&exploring;attempt++){const candidate=await rotateAndCheck();if(candidate!==null&&candidate>45){found=true;break}}if(!exploring)return;if(!found){await stopMotors();$('exploreTitle').textContent='No clear route found';$('exploreText').textContent='The robot could not confirm a safe path. It has stayed stopped.';await stopExplore();return}const confirm1=await refreshDistance();await wait(140);const confirm2=await refreshDistance();if(!exploring)return;if(confirm1===null||confirm2===null||confirm1<=45||confirm2<=45){await stopMotors();log('Route changed during confirmation. Rescanning.');autoTimer=setTimeout(exploreStep,80);return}$('obstacle').classList.remove('show');clearObstacleAlert();$('exploreTitle').textContent='Route confirmed';$('exploreText').textContent='Two fresh readings confirm open space. Moving forward carefully.';estimateMove('forward');await motors(-speed(),speed());await wait(180)}else{clearObstacleAlert();$('obstacle').classList.remove('show');$('exploreTitle').textContent='Path clear';$('exploreText').textContent='Front sensor is clear. Moving forward in short bursts.';estimateMove('forward');await motors(-speed(),speed());await wait(160)}if(exploring)autoTimer=setTimeout(exploreStep,60)}catch(e){log('Explore stopped: '+e.message);await stopExplore()}}async function returnToStart(){
+ if(!connected||!notifyChar||exploring||knocking||returningHome||scanningRoom)return;
+ if(!pathHistory.length){$('exploreTitle').textContent='No return path';$('exploreText').textContent='Drive manually first so the controller can record a route.';log('Return unavailable: no movement history recorded since connection.');return}
+ returningHome=true;$('returnHome').disabled=true;$('explore').disabled=true;$('knockdown').disabled=true;$('scanRoom').disabled=true;$('stopExplore').disabled=false;$('modeLabel').textContent='RETURNING';$('exploreTitle').textContent='Retracing route';$('exploreText').textContent='Replaying recorded movements in reverse. Keep the robot supervised.';log('Returning by reversing recorded drive steps.');
+ const reverse={forward:'backward',backward:'forward',left:'right',right:'left'};
+ try{const route=[...pathHistory].reverse();for(let i=0;i<route.length&&returningHome;i++){
+  const d=await refreshDistance();if(d===null)throw Error('Distance sensor lost. Return stopped safely.');if(d<12)throw Error('Obstacle on return route. Move it and retry.');
+  const dir=reverse[route[i]],p=speed();if(dir==='forward')await motors(-p,p);else if(dir==='backward')await motors(p,-p);else if(dir==='left')await motors(-p,-p);else await motors(p,p);
+  await wait(180);await stopMotors();if(i%8===0)$('exploreTitle').textContent='Retracing route · '+Math.round((i+1)/route.length*100)+'%';
+ }
+ if(returningHome){pathHistory=[];poseX=0;poseY=0;heading=0;updateMap(lastSensorDistance);$('exploreTitle').textContent='Route retraced';$('exploreText').textContent='Recorded route replay finished. Check the robot is physically back at its starting point.';log('Recorded route replay finished. Timing and wheel slip can cause position error.');}
+ }catch(e){await stopMotors();$('exploreTitle').textContent='Return stopped';$('exploreText').textContent=e.message;log('Return stopped: '+e.message)}
+ finally{returningHome=false;$('modeLabel').textContent='STANDBY';$('explore').disabled=!connected||!notifyChar;$('knockdown').disabled=!connected||!notifyChar;$('scanRoom').disabled=!connected||!notifyChar;$('stopExplore').disabled=true;$('returnHome').disabled=!connected||!notifyChar||!pathHistory.length}
+}
+function drawRoomMap(){
+ const c=$('roomMap'),ctx=c.getContext('2d'),w=c.width,h=c.height,cx=w/2,cy=h/2,scale=Math.min(w,h)*.43/150;
+ ctx.clearRect(0,0,w,h);ctx.strokeStyle='#315b3a';ctx.lineWidth=1;for(let r=50;r<=150;r+=50){ctx.beginPath();ctx.arc(cx,cy,r*scale,0,Math.PI*2);ctx.stroke()}
+ ctx.strokeStyle='#52785b';ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,h);ctx.moveTo(0,cy);ctx.lineTo(w,cy);ctx.stroke();
+ for(const p of roomScan){const a=p.angle*Math.PI/180,rr=Math.min(150,p.distance)*scale,x=cx+Math.sin(a)*rr,y=cy-Math.cos(a)*rr;ctx.fillStyle='#fb7185';ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fb718566';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.stroke()}
+ const bx=cx+poseX*5*scale,by=cy+poseY*5*scale;
+ ctx.strokeStyle='#86efac88';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(bx,by);ctx.stroke();
+ ctx.save();ctx.translate(bx,by);ctx.rotate(heading*Math.PI/180);ctx.fillStyle='#86efac';ctx.strokeStyle='#052e16';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(7,7);ctx.lineTo(0,4);ctx.lineTo(-7,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+ ctx.fillStyle='#b9f6c7';ctx.font='10px system-ui';ctx.fillText('ROOM SCAN · OBSTACLES + LIVE ROBOT',8,14);
+}
 async function scanRoom(){
- if(!connected||scanning)return;
- scanning=true;$('scanRoom').disabled=true;$('motionMode').disabled=true;
- clearInterval(sensorTimer);clearInterval(motionTimer);
- $('sensorPanel').classList.add('scan-active');$('scanResult').textContent='Scanning… rotating and checking for obstacles. Keep the area clear.';
- log('Room scan started. Keep the area clear.');
- const samples=[];
+ if(!connected||!notifyChar||exploring||knocking||returningHome||scanningRoom)return;
+ scanningRoom=true;roomScan=[];$('scanRoom').disabled=true;$('explore').disabled=true;$('knockdown').disabled=true;$('returnHome').disabled=true;$('stopExplore').disabled=false;$('modeLabel').textContent='SCANNING';$('exploreTitle').textContent='Scanning room';$('exploreText').textContent='Rotating slowly and recording ultrasonic readings. Keep the robot in place.';drawRoomMap();
+ try{for(let i=0;i<30&&scanningRoom;i++){await stopMotors();const d=await refreshDistance();if(d!==null&&d>0&&d<250)roomScan.push({angle:i*12,distance:d});drawRoomMap();if(i<29){await motors(speed(),speed());await wait(560);await stopMotors();heading=(heading+12)%360;updateMap(lastSensorDistance)}}
+ if(scanningRoom){$('exploreTitle').textContent='Room scan complete';$('exploreText').textContent='Approximate 360° distance sweep saved on this screen. It is not a precise floor plan.';log('Room scan complete: '+roomScan.length+' distance samples.');}
+ }catch(e){await stopMotors();$('exploreTitle').textContent='Scan stopped';$('exploreText').textContent=e.message;log('Room scan failed: '+e.message)}
+ finally{scanningRoom=false;$('modeLabel').textContent='STANDBY';$('scanRoom').disabled=!connected||!notifyChar;$('explore').disabled=!connected||!notifyChar;$('knockdown').disabled=!connected||!notifyChar;$('stopExplore').disabled=true;$('returnHome').disabled=!connected||!notifyChar||!pathHistory.length}
+}
+async function stopExplore(){exploring=false;clearObstacleAlert();clearTimeout(autoTimer);$('explore').disabled=!connected||!notifyChar;$('stopExplore').disabled=true;$('modeLabel').textContent='STANDBY';$('exploreTitle').textContent='Exploration stopped';$('exploreText').textContent='Robot motors stopped.';await stopMotors();log('Explore stopped.')}
+async function startKnockdown(){
+ if(!connected||!notifyChar||exploring||knocking)return;
+ try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume()}catch(e){}
+ knocking=true;$('explore').disabled=true;$('knockdown').disabled=true;$('stopExplore').disabled=false;
+ $('modeLabel').textContent='FULL POWER';$('exploreTitle').textContent='Full-power approach';$('exploreText').textContent='Driving forward at full motor power until close to the object, then one short full-power push.';
+ log('FULL-POWER knockdown started. Keep people, pets and fragile objects clear.');
  try{
-  for(let i=0;i<8;i++){
-   const d=await readDistance();
-   if(d!==null)samples.push(d);
-   $('scanResult').textContent='Scanning… '+(i+1)+'/8 directions';
-   await motors(-42,-42);
-   await new Promise(r=>setTimeout(r,520));
+  let d=await refreshDistance();
+  if(d===null){alertObstacle(null);$('exploreTitle').textContent='Sensor not responding';$('exploreText').textContent='Stopped because the distance sensor did not return a reading.';log('Full-power mode cancelled: no sensor reading.');return}
+  if(d>55){await stopMotors();$('exploreTitle').textContent='Nothing in the way';$('exploreText').textContent='No object within 55 cm. Robot stays stopped.';log('Nothing detected in front. Staying stopped.');return}
+  const fullPower=255;
+  const started=Date.now();
+  $('exploreTitle').textContent='Driving at FULL POWER';
+  $('exploreText').textContent='Continuous forward drive. The robot will stop when the object is close or after the safety time limit.';
+  log('Full motor output: 255/255. Continuous forward approach.');
+  await motors(-fullPower,fullPower);
+  while(knocking&&connected&&Date.now()-started<2200){
+   await wait(120);
+   d=await refreshDistance();
+   if(!knocking)return;
+   if(d===null){await stopMotors();alertObstacle(null);$('exploreTitle').textContent='Sensor lost — stopped';$('exploreText').textContent='Distance sensor stopped responding. Motors stopped.';log('Sensor lost during full-power approach.');return}
+   if(d<=11)break;
+   if(d>65){await stopMotors();$('exploreTitle').textContent='Path clear — stopped';$('exploreText').textContent='The object is no longer detected in front.';log('Object no longer detected. Stopped.');return}
   }
   await stopMotors();
-  if(samples.length){
-   const nearest=Math.min(...samples),farthest=Math.max(...samples),avg=samples.reduce((a,b)=>a+b,0)/samples.length;
-   $('scanResult').textContent='Obstacle sweep complete · nearest '+nearest.toFixed(0)+' cm · farthest '+farthest.toFixed(0)+' cm';
-   log('Room scan: '+samples.length+' readings; nearest '+nearest.toFixed(1)+' cm, farthest '+farthest.toFixed(1)+' cm.');
-  }else{$('scanResult').textContent='No scan readings. Check the ultrasonic sensor and its port.';log('Room scan returned no readings.')}
- }catch(e){await stopMotors();$('scanResult').textContent='Scan stopped: '+e.message;log('Scan error: '+e.message)}
- finally{$('sensorPanel').classList.remove('scan-active');scanning=false;$('scanRoom').disabled=false;$('motionMode').disabled=false;if(connected&&!motionEnabled)sensorTimer=setInterval(()=>refreshDistance().catch(e=>log(e.message)),850);if(connected&&motionEnabled)startMotionMode()}
+  if(!knocking)return;
+  if(Date.now()-started>=2200){$('exploreTitle').textContent='Approach time limit';$('exploreText').textContent='Stopped after the maximum full-power approach time. Check the space and try again.';log('Approach time limit reached; stopped.');return}
+  d=await refreshDistance();
+  if(d===null||d>20){$('exploreTitle').textContent='Stopped — check distance';$('exploreText').textContent='Could not confirm the object is close enough for a push.';log('No safe close-range confirmation; stopped.');return}
+  $('exploreTitle').textContent='FULL-POWER PUSH';
+  $('exploreText').textContent='One brief full-power push, then the robot stops and checks the distance.';
+  alertObstacle(d);
+  log('Full-power push: 255/255 for 300 ms.');
+  estimateMove('forward');await motors(-fullPower,fullPower);await wait(300);await stopMotors();await wait(400);
+  if(!knocking)return;
+  const after=await refreshDistance();
+  if(after===null){$('exploreTitle').textContent='Stopped — sensor uncertain';$('exploreText').textContent='Could not verify the result. Motors remain stopped.';log('Post-push sensor check failed.');return}
+  if(after>d+8||after>45){$('exploreTitle').textContent='Object moved — stopped';$('exploreText').textContent='The sensor now sees more space. Motors are stopped.';clearObstacleAlert();log('Object appears to have moved after full-power push.')}
+  else{$('exploreTitle').textContent='Object still ahead — stopped';$('exploreText').textContent='One full-power push completed. The robot will not push repeatedly.';alertObstacle(after);log('Object still detected after full-power push. Stopped.')}
+ }catch(e){log('Full-power mode stopped: '+e.message)}
+ finally{knocking=false;await stopMotors();$('explore').disabled=!connected||!notifyChar;$('knockdown').disabled=!connected||!notifyChar;$('stopExplore').disabled=true;$('modeLabel').textContent='STANDBY'}
 }
-function startMotionMode(){
- clearInterval(sensorTimer);clearInterval(motionTimer);motionLast=null;
- motionTimer=setInterval(async()=>{
-  if(!connected||!motionEnabled)return;
-  if(motionBusy)return;motionBusy=true;const d=await readDistance();motionBusy=false;if(d===null)return;
-  $('distance').textContent=d.toFixed(1);
-  if(motionLast!==null&&Math.abs(d-motionLast)>=7){
-   $('sensorPanel').classList.add('motion-detected');
-   $('sensorState').textContent='MOVEMENT DETECTED';
-   $('scanResult').textContent='Movement detected in front of the robot.';
-   if(navigator.vibrate)navigator.vibrate(50);
-  }else{
-   $('sensorPanel').classList.remove('motion-detected');
-   $('sensorState').textContent='GREEN · WATCHING';
-   $('scanResult').textContent='Movement sensor active · watching distance changes.';
-  }
-  motionLast=d;
- },700);
-}
-function toggleMotion(){
- if(!connected){$('scanResult').textContent='Connect the mBot first.';return}
- motionEnabled=!motionEnabled;
- $('sensorPanel').classList.toggle('motion-on',motionEnabled);
- $('motionMode').textContent='Movement sensor: '+(motionEnabled?'ON':'OFF');
- $('motionMode').classList.toggle('active',motionEnabled);
- if(motionEnabled){startMotionMode();log('Movement sensor mode enabled (ultrasonic movement detection).')}
- else{clearInterval(motionTimer);$('sensorPanel').classList.remove('motion-detected');$('sensorState').textContent='SENSOR ONLINE';$('scanResult').textContent='Movement sensor switched off.';sensorTimer=setInterval(()=>refreshDistance().catch(e=>log(e.message)),850);log('Movement sensor mode disabled.')}
-}
-async function stopExplore(message='Explore stopped.'){if(!exploring)return;exploring=false;exploreRun++;await stopMotors();$('exploreMode').textContent='Explore: OFF';$('exploreMode').classList.remove('active');$('sensorPanel').classList.remove('scan-active');if(message){$('scanResult').textContent=message;log(message)}if(connected&&!motionEnabled&&!scanning){clearInterval(sensorTimer);sensorTimer=setInterval(()=>refreshDistance().catch(e=>log(e.message)),850)}}
-async function startExplore(){if(!connected||exploring||scanning)return;exploring=true;const run=++exploreRun;clearInterval(sensorTimer);clearInterval(motionTimer);$('exploreMode').textContent='Stop exploring';$('exploreMode').classList.add('active');$('sensorPanel').classList.add('scan-active');$('scanResult').textContent='Explore is driving forward while the path is clear.';log('Explore started: drive forward if clear; stop and turn on obstacles; never reverse.');try{while(connected&&exploring&&run===exploreRun){const d=await readDistance();if(!connected||!exploring||run!==exploreRun)break;if(d===null){await stopMotors();$('sensorState').textContent='SENSOR NOT RESPONDING';await stopExplore('EXPLORE PAUSED · Ultrasonic sensor not responding.');break}$('distance').textContent=d.toFixed(1);if(d>20){$('sensorState').textContent='EXPLORE · PATH CLEAR';$('alert').textContent='Explore mode · path clear · moving forward';$('alert').classList.remove('warning');document.body.classList.remove('obstacle-warning');stopAlarm();$('scanResult').textContent='Path clear ('+d.toFixed(0)+' cm) · moving forward.';await drive('forward');await new Promise(r=>setTimeout(r,280))}else{await stopMotors();$('sensorState').textContent='EXPLORE · TURNING';$('alert').textContent='OBSTACLE AHEAD · Explore is turning to find a clear route.';$('alert').classList.add('warning');document.body.classList.add('obstacle-warning');if(d<3)startAlarm();else stopAlarm();let cleared=false;for(let attempt=1;attempt<=8&&exploring&&run===exploreRun;attempt++){$('scanResult').textContent='Obstacle at '+d.toFixed(0)+' cm · turning on the spot · attempt '+attempt+'/8';log('Explore: turning on the spot ('+attempt+'/8).');await motors(-48,-48);await new Promise(r=>setTimeout(r,620));await stopMotors();await new Promise(r=>setTimeout(r,180));const check=await readDistance();if(check!==null){$('distance').textContent=check.toFixed(1);if(check>20){cleared=true;$('sensorState').textContent='EXPLORE · ROUTE FOUND';$('scanResult').textContent='Clear route found ('+check.toFixed(0)+' cm) · continuing forward.';break}}}if(!exploring||run!==exploreRun)break;if(!cleared){await stopMotors();$('sensorState').textContent='EXPLORE · TRAPPED';await stopExplore('TRAPPED · No clear route found after 8 turns. Robot stopped.');break}}}}catch(e){await stopMotors();await stopExplore('EXPLORE ERROR · '+e.message)}finally{if(run===exploreRun&&exploring)await stopExplore('Explore stopped.')}}
-function toggleExplore(){if(exploring){stopExplore('Explore stopped by user.');return}startExplore()}
-function onDisconnect(){exploring=false;exploreRun++;stopAlarm();clearInterval(sensorTimer);clearInterval(motionTimer);clearInterval(moveTimer);motionEnabled=false;scanning=false;$('sensorPanel').classList.remove('motion-on','motion-detected','scan-active');$('motionMode').textContent='Movement sensor: OFF';connected=false;writeChar=null;notifyChar=null;activeButton=null;document.querySelectorAll('[data-move]').forEach(b=>b.classList.remove('active'));status('Disconnected');$('connect').disabled=false;$('disconnect').disabled=true;$('distance').textContent='—';$('sensorState').textContent='WAITING FOR ROBOT';$('robotName').textContent='Your mBot, at a glance.';$('alert').textContent='Robot disconnected. Connect again to continue.';$('alert').classList.remove('warning');document.body.classList.remove('obstacle-warning');log('Bluetooth disconnected.')}
-async function disconnect(){await stopMotors();if(device?.gatt?.connected)device.gatt.disconnect();onDisconnect()}
-function emergencyStop(){if(exploring)stopExplore('Explore stopped by emergency stop.');clearInterval(moveTimer);activeButton=null;activeDirection=null;document.querySelectorAll('[data-move]').forEach(b=>b.classList.remove('active'));stopMotors();log('Emergency stop pressed. Motors stopped.')}
-$('scanRoom').addEventListener('click',scanRoom);$('motionMode').addEventListener('click',toggleMotion);$('exploreMode').addEventListener('click',toggleExplore);$('pairClose').addEventListener('click',()=>pairing(false));$('pairCancel').addEventListener('click',()=>{if(!$('pairDone').hidden||connected){pairing(false);return}if(!$('connect').disabled){connect();return}pairing(false)});$('pairDone').addEventListener('click',()=>pairing(false));$('pairOverlay').addEventListener('click',e=>{if(e.target===$('pairOverlay'))pairing(false)});$('connect').addEventListener('click',()=>connect());
-$('disconnect').addEventListener('click',disconnect);
-$('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){log('Fullscreen unavailable: '+e.message)}});
-$('stop').addEventListener('click',emergencyStop);
-$('speed').addEventListener('input',()=>$('speedValue').textContent=$('speed').value);
-$('slow').addEventListener('click',()=>{$('speed').value=20;$('speedValue').textContent='20'});
-$('normal').addEventListener('click',()=>{$('speed').value=35;$('speedValue').textContent='35'});
-document.querySelectorAll('[data-move]').forEach(button=>{
- const start=async e=>{e.preventDefault();if(exploring)await stopExplore('Explore stopped · manual driving selected.');if(!connected)return;try{button.setPointerCapture(e.pointerId)}catch(_){}clearInterval(moveTimer);document.querySelectorAll('[data-move]').forEach(b=>b.classList.remove('active'));button.classList.add('active');activeButton=button;activeDirection=button.dataset.move;try{await drive(button.dataset.move);moveTimer=setInterval(()=>{if(activeButton===button)drive(button.dataset.move).catch(err=>{log(err.message);emergencyStop()})},180)}catch(err){log('Drive error: '+err.message);emergencyStop()}};
- const end=e=>{if(e)e.preventDefault();if(activeButton!==button)return;clearInterval(moveTimer);activeButton=null;activeDirection=null;button.classList.remove('active');stopMotors()};
- button.addEventListener('pointerdown',start);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>button.addEventListener(ev,end));
-});
-const keyMap={ArrowUp:'forward',ArrowDown:'backward',ArrowLeft:'left',ArrowRight:'right'};
-const heldKeys=new Set();
-window.addEventListener('keydown',e=>{
- const direction=keyMap[e.key];if(!direction||e.repeat||!connected)return;if(exploring)stopExplore('Explore stopped · keyboard control selected.');
- e.preventDefault();if(heldKeys.size)return;
- heldKeys.add(e.key);activeDirection=direction;
- document.querySelectorAll('[data-move]').forEach(b=>b.classList.toggle('active',b.dataset.move===direction));
- clearInterval(moveTimer);
- drive(direction).then(()=>{moveTimer=setInterval(()=>{if(heldKeys.has(e.key)&&activeDirection===direction)drive(direction).catch(err=>{log(err.message);emergencyStop()})},180)}).catch(err=>{log('Keyboard drive error: '+err.message);emergencyStop()});
-});
-window.addEventListener('keyup',e=>{
- if(!keyMap[e.key]||!heldKeys.has(e.key))return;e.preventDefault();heldKeys.delete(e.key);
- if(heldKeys.size===0){clearInterval(moveTimer);activeDirection=null;document.querySelectorAll('[data-move]').forEach(b=>b.classList.remove('active'));stopMotors()}
-});
-window.addEventListener('blur',()=>{heldKeys.clear();emergencyStop()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)emergencyStop()});
-document.addEventListener('contextmenu',e=>{if(e.target.closest('button'))e.preventDefault()});
+async function stopKnockdown(){if(!knocking)return;knocking=false;await stopMotors();$('exploreTitle').textContent='Knockdown stopped';$('exploreText').textContent='Motors stopped immediately.';log('Knockdown mode manually stopped.');$('explore').disabled=!connected||!notifyChar;$('knockdown').disabled=!connected||!notifyChar;$('stopExplore').disabled=true;$('modeLabel').textContent='STANDBY'}
+function emergencyStop(){returningHome=false;scanningRoom=false;knocking=false;clearInterval(moveTimer);document.querySelectorAll('[data-move]').forEach(b=>b.classList.remove('active'));stopExplore();stopMotors();$('modeLabel').textContent='EMERGENCY STOP'}
+$('alarmToggle').addEventListener('click',()=>{alarmEnabled=!alarmEnabled;$('alarmToggle').textContent=alarmEnabled?'🔔 ALARM ON':'🔕 ALARM OFF';$('alarmToggle').classList.toggle('off',!alarmEnabled);$('alarmToggle').setAttribute('aria-pressed',String(alarmEnabled));if(!alarmEnabled){alarmDistanceLatched=false;stopImpactAlarm();log('Proximity alarm switched off.')}else log('Proximity alarm switched on.')});
+$('connect').addEventListener('click',()=>{if(!document.fullscreenElement&&document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(()=>{});}connect()});$('disconnect').addEventListener('click',disconnect);$('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen();$('fullscreen').textContent='⛶ EXIT FULLSCREEN'}else{await document.exitFullscreen();$('fullscreen').textContent='⛶ FULLSCREEN'}}catch(e){log('Fullscreen unavailable: '+e.message)}});document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'⛶ EXIT FULLSCREEN':'⛶ FULLSCREEN'});$('stop').addEventListener('click',emergencyStop);$('explore').addEventListener('click',startExplore);$('knockdown').addEventListener('click',startKnockdown);$('stopExplore').addEventListener('click',()=>{if(returningHome)returningHome=false;if(scanningRoom)scanningRoom=false;if(knocking)stopKnockdown();else stopExplore()});$('returnHome').addEventListener('click',returnToStart);$('scanRoom').addEventListener('click',scanRoom);
+$('speed').addEventListener('input',()=> $('speedValue').textContent=$('speed').value);$('slow').addEventListener('click',()=>{$('speed').value=20;$('speedValue').textContent='20'});$('normal').addEventListener('click',()=>{$('speed').value=35;$('speedValue').textContent='35'});
+$('model').addEventListener('change',()=>{$('robotName').textContent=$('model').value==='mbot1'?'mBot 1':'mBot2';$('connect').disabled=connected;$('sensorState').textContent=$('model').value==='mbot1'?'Sensor waiting':'CyberPi protocol pending'});
+document.querySelectorAll('[data-move]').forEach(b=>{const start=async e=>{e.preventDefault();unlockImpactAlarm();if(!connected||exploring||knocking||returningHome||scanningRoom)return;try{b.setPointerCapture(e.pointerId)}catch(_){}clearInterval(moveTimer);b.classList.add('active');try{await drive(b.dataset.move);moveTimer=setInterval(async()=>{try{if(b.dataset.move==='forward'){const d=await refreshDistance();if(d===null){clearInterval(moveTimer);await stopMotors();log('Obstacle monitor lost its sensor reading. Stopped.');return}if(d<=12){clearInterval(moveTimer);await stopMotors();$('exploreTitle').textContent='Obstacle close · reversing';$('exploreText').textContent='Backing away, then retracing the recorded route to the start.';log('Obstacle detected within 12 cm. Reversing briefly, then returning to start.');await motors(speed(),-speed());await wait(260);await stopMotors();pathHistory.push('backward');b.classList.remove('active');await returnToStart();return}}await drive(b.dataset.move)}catch(err){clearInterval(moveTimer);await stopMotors();log('Drive stopped: '+err.message)}},180)}catch(err){log(err.message)}};const end=e=>{if(e)e.preventDefault();b.classList.remove('active');clearInterval(moveTimer);if(!returningHome)stopMotors()};b.addEventListener('pointerdown',start);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,end))});
+window.addEventListener('blur',()=>{clearInterval(moveTimer);stopMotors();if(exploring)stopExplore();if(knocking)stopKnockdown()});document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInterval(moveTimer);stopMotors();if(exploring)stopExplore()}});
 })();
-</script>
-</body></html>
+
+// Suppress the browser context menu and drag ghost on held control buttons.
+document.addEventListener('contextmenu',event=>{if(event.target.closest('button,[role="button"]'))event.preventDefault();});
+document.addEventListener('dragstart',event=>{if(event.target.closest('button,[role="button"]'))event.preventDefault();});
+</script></body></html>
