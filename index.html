@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#f97316"><title>OWL · Robot Control</title>
+<meta name="theme-color" content="#07110c"><title>OWL · Robot Control</title>
 <style>
 :root{--ink:#21140e;--muted:#806657;--orange:#f97316;--orange2:#ea580c;--cream:#fff8f1;--line:#f2d5bf;--green:#16a34a;--red:#dc2626}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden}
@@ -29,7 +29,28 @@ footer{display:flex;align-items:center;justify-content:space-between;color:#a879
 @media(max-width:650px) and (max-height:650px){.app{grid-template-rows:42px minmax(0,1fr) 12px;gap:5px;padding:5px}.main{grid-template-rows:minmax(0,40fr) minmax(0,60fr);gap:5px}.pad{width:min(70vw,33vh,280px);gap:5px}.pad button{border-radius:12px}.sensor-state{margin-top:5px}}
 body.obstacle-warning .sensor{background:linear-gradient(150deg,#581c1c,#991b1b)}body.obstacle-warning .sensor-state{background:#ffffff22;border-color:#ffffff55}
 :fullscreen{background:#ffedd5}
-.pair-overlay{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:18px;background:#32190dcc;backdrop-filter:blur(12px)}.pair-overlay.show{display:grid}.pair-card{width:min(100%,440px);background:linear-gradient(155deg,#fffaf4,#ffead8);border:1px solid #ffd0ad;border-radius:28px;padding:26px;box-shadow:0 28px 90px #2b120b66;text-align:center;position:relative}.pair-close{position:absolute;right:14px;top:14px;width:38px;height:38px;border:1px solid #f2d5bf;border-radius:13px;background:#fff7ef;color:#8b4a25;font-size:21px}.pair-orb{width:104px;height:104px;margin:12px auto 20px;border-radius:32px;background:linear-gradient(145deg,#fb923c,#c2410c);display:grid;place-items:center;color:white;font-size:42px;box-shadow:0 12px 32px #c2410c44;position:relative}.pair-orb:after{content:"";position:absolute;inset:-9px;border:2px solid #fb923c66;border-radius:39px;animation:pairPulse 1.8s ease-out infinite}.pair-orb.done:after{animation:none;border-color:#22c55e}.pair-title{font-size:24px;letter-spacing:-.04em;margin:0 0 9px}.pair-copy{font-size:13px;color:#8b6651;line-height:1.6;margin:0 auto;max-width:330px}.pair-status{display:inline-flex;align-items:center;gap:8px;margin:20px 0;padding:10px 14px;border:1px solid #f3d0b5;border-radius:99px;background:#fff4e9;color:#9a4d20;font-size:11px;font-weight:850}.pair-status i{width:8px;height:8px;background:#f97316;border-radius:50%;animation:pairBlink 1s infinite}.pair-status.success{color:#166534;background:#f0fdf4;border-color:#bbf7d0}.pair-status.success i{background:#16a34a;animation:none}.pair-actions{display:flex;gap:9px;justify-content:center}.pair-actions button{min-width:125px;padding:13px 18px}.pair-tip{font-size:10px;color:#a17a65;margin:16px 0 0}@keyframes pairPulse{0%{transform:scale(.95);opacity:.8}100%{transform:scale(1.25);opacity:0}}@keyframes pairBlink{50%{opacity:.25}}@media(max-width:480px){.pair-card{padding:22px 17px;border-radius:23px}.pair-title{font-size:21px}.pair-orb{width:88px;height:88px;font-size:36px}}.sensor{min-height:0;border-radius:24px;background:radial-gradient(ellipse at 50% 30%,#14532d,#052e16 78%);color:#f0fdf4;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:12px;position:relative;overflow:hidden}.sensor:before,.sensor:after{content:"";position:absolute;border:1px solid #86efac30;border-radius:50%;width:min(55vw,360px);aspect-ratio:1}.sensor:after{width:min(38vw,245px)}.sensor-label{z-index:1;color:#86efac;font-size:10px;font-weight:900;letter-spacing:.18em}.mbot-large{z-index:1;width:min(86%,340px);max-height:48%;filter:drop-shadow(0 12px 15px #0005)}.distance-row{z-index:1;display:flex;align-items:center;justify-content:center;gap:22px}.distance{font-size:clamp(36px,5vw,58px);font-weight:950;letter-spacing:-.08em;line-height:1;font-variant-numeric:tabular-nums}.unit{font-size:9px;color:#bbf7d0;font-weight:850;letter-spacing:.14em}.sensor-state{z-index:1;padding:7px 11px;border-radius:99px;background:#ffffff15;border:1px solid #86efac55;font-size:9px;font-weight:900;letter-spacing:.08em;color:#bbf7d0;text-align:center}.sensor-tools{z-index:1;display:flex;gap:8px;width:100%;justify-content:center}.sensor-action{border:1px solid #86efac66;border-radius:12px;background:#14532d;color:#dcfce7;padding:10px 13px;font-size:10px;font-weight:900;touch-action:manipulation}.sensor-action:disabled{opacity:.5}.scan-result{z-index:1;color:#bbf7d0;font-size:10px;text-align:center;min-height:13px}.sensor.motion-on{background:radial-gradient(ellipse at 50% 30%,#22c55e,#064e3b 78%)}.sensor.motion-detected{box-shadow:inset 0 0 0 4px #86efac,0 0 30px #22c55e66}.sensor.motion-detected .sensor-state{background:#16a34a;color:white;border-color:#bbf7d0}.sensor.scan-active{background:radial-gradient(ellipse at 50% 30%,#15803d,#052e16 78%)}body.obstacle-warning .sensor{background:radial-gradient(ellipse at 50% 30%,#7f1d1d,#450a0a 78%)}@media(max-width:650px){.sensor{padding:7px;justify-content:space-around}.mbot-large{width:min(68%,235px);max-height:40%}.distance{font-size:clamp(30px,9vw,46px)}.sensor-tools{gap:6px}.sensor-action{padding:8px 10px;font-size:9px}.scan-result{font-size:8px}.distance-row{gap:12px}.sensor-state{font-size:8px;padding:6px 8px}}</style>
+.pair-overlay{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:18px;background:#32190dcc;backdrop-filter:blur(12px)}.pair-overlay.show{display:grid}.pair-card{width:min(100%,440px);background:linear-gradient(155deg,#fffaf4,#ffead8);border:1px solid #ffd0ad;border-radius:28px;padding:26px;box-shadow:0 28px 90px #2b120b66;text-align:center;position:relative}.pair-close{position:absolute;right:14px;top:14px;width:38px;height:38px;border:1px solid #f2d5bf;border-radius:13px;background:#fff7ef;color:#8b4a25;font-size:21px}.pair-orb{width:104px;height:104px;margin:12px auto 20px;border-radius:32px;background:linear-gradient(145deg,#fb923c,#c2410c);display:grid;place-items:center;color:white;font-size:42px;box-shadow:0 12px 32px #c2410c44;position:relative}.pair-orb:after{content:"";position:absolute;inset:-9px;border:2px solid #fb923c66;border-radius:39px;animation:pairPulse 1.8s ease-out infinite}.pair-orb.done:after{animation:none;border-color:#22c55e}.pair-title{font-size:24px;letter-spacing:-.04em;margin:0 0 9px}.pair-copy{font-size:13px;color:#8b6651;line-height:1.6;margin:0 auto;max-width:330px}.pair-status{display:inline-flex;align-items:center;gap:8px;margin:20px 0;padding:10px 14px;border:1px solid #f3d0b5;border-radius:99px;background:#fff4e9;color:#9a4d20;font-size:11px;font-weight:850}.pair-status i{width:8px;height:8px;background:#f97316;border-radius:50%;animation:pairBlink 1s infinite}.pair-status.success{color:#166534;background:#f0fdf4;border-color:#bbf7d0}.pair-status.success i{background:#16a34a;animation:none}.pair-actions{display:flex;gap:9px;justify-content:center}.pair-actions button{min-width:125px;padding:13px 18px}.pair-tip{font-size:10px;color:#a17a65;margin:16px 0 0}@keyframes pairPulse{0%{transform:scale(.95);opacity:.8}100%{transform:scale(1.25);opacity:0}}@keyframes pairBlink{50%{opacity:.25}}@media(max-width:480px){.pair-card{padding:22px 17px;border-radius:23px}.pair-title{font-size:21px}.pair-orb{width:88px;height:88px;font-size:36px}}.sensor{min-height:0;border-radius:24px;background:radial-gradient(ellipse at 50% 30%,#14532d,#052e16 78%);color:#f0fdf4;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:12px;position:relative;overflow:hidden}.sensor:before,.sensor:after{content:"";position:absolute;border:1px solid #86efac30;border-radius:50%;width:min(55vw,360px);aspect-ratio:1}.sensor:after{width:min(38vw,245px)}.sensor-label{z-index:1;color:#86efac;font-size:10px;font-weight:900;letter-spacing:.18em}.mbot-large{z-index:1;width:min(86%,340px);max-height:48%;filter:drop-shadow(0 12px 15px #0005)}.distance-row{z-index:1;display:flex;align-items:center;justify-content:center;gap:22px}.distance{font-size:clamp(36px,5vw,58px);font-weight:950;letter-spacing:-.08em;line-height:1;font-variant-numeric:tabular-nums}.unit{font-size:9px;color:#bbf7d0;font-weight:850;letter-spacing:.14em}.sensor-state{z-index:1;padding:7px 11px;border-radius:99px;background:#ffffff15;border:1px solid #86efac55;font-size:9px;font-weight:900;letter-spacing:.08em;color:#bbf7d0;text-align:center}.sensor-tools{z-index:1;display:flex;gap:8px;width:100%;justify-content:center}.sensor-action{border:1px solid #86efac66;border-radius:12px;background:#14532d;color:#dcfce7;padding:10px 13px;font-size:10px;font-weight:900;touch-action:manipulation}.sensor-action:disabled{opacity:.5}.scan-result{z-index:1;color:#bbf7d0;font-size:10px;text-align:center;min-height:13px}.sensor.motion-on{background:radial-gradient(ellipse at 50% 30%,#22c55e,#064e3b 78%)}.sensor.motion-detected{box-shadow:inset 0 0 0 4px #86efac,0 0 30px #22c55e66}.sensor.motion-detected .sensor-state{background:#16a34a;color:white;border-color:#bbf7d0}.sensor.scan-active{background:radial-gradient(ellipse at 50% 30%,#15803d,#052e16 78%)}body.obstacle-warning .sensor{background:radial-gradient(ellipse at 50% 30%,#7f1d1d,#450a0a 78%)}@media(max-width:650px){.sensor{padding:7px;justify-content:space-around}.mbot-large{width:min(68%,235px);max-height:40%}.distance{font-size:clamp(30px,9vw,46px)}.sensor-tools{gap:6px}.sensor-action{padding:8px 10px;font-size:9px}.scan-result{font-size:8px}.distance-row{gap:12px}.sensor-state{font-size:8px;padding:6px 8px}}:root{--ink:#e7f7eb;--muted:#8aa997;--orange:#22c55e;--orange2:#16a34a;--cream:#0b1710;--line:#1d3a29;--green:#22c55e;--red:#ef4444}
+html,body{background:#050b07;color:#e7f7eb}
+body{background:radial-gradient(ellipse at 50% 0%,#12351f 0,transparent 40%),radial-gradient(ellipse at 95% 100%,#0d2a19 0,transparent 35%),linear-gradient(135deg,#050b07,#09160e 55%,#07110b);color:#e7f7eb}
+.panel,.status{background:#0b1710;border-color:#1d3a29;box-shadow:0 16px 50px #0008}
+.logo,.robot-art{background:linear-gradient(145deg,#4ade80,#15803d);color:#052e16;box-shadow:0 10px 25px #16a34a33}
+.brand p,.tiny,footer,.drive-note,.connection-info{color:#80a58d}
+.status{color:#dcfce7}.dot{background:#f59e0b}.dot.on{background:#4ade80;box-shadow:0 0 0 4px #22c55e22}
+.btn.primary{background:linear-gradient(135deg,#4ade80,#16a34a);color:#052e16;box-shadow:0 6px 18px #16a34a33}
+.btn.soft{background:#102319;border:1px solid #285239;color:#bbf7d0}
+.pad button{background:linear-gradient(150deg,#14281b,#0c1c12);border-color:#285239;color:#86efac;box-shadow:0 6px 0 #07130b,0 10px 22px #0008}
+.pad button:active,.pad button.active{background:linear-gradient(145deg,#4ade80,#16a34a);color:#052e16;box-shadow:0 1px 0 #07130b}
+.pad .stopkey{background:#2a1111;color:#fca5a5;border-color:#7f1d1d}
+.panel-head h2{color:#86efac}.hero{background:linear-gradient(140deg,#10271a,#0b1a11);border-color:#285239}.hero p{color:#8fb79b}
+.sensor{background:radial-gradient(ellipse at 50% 30%,#14532d,#020805 78%);border:1px solid #285239}
+.sensor-action{background:#12351f;border-color:#34794b;color:#dcfce7}.sensor-action.active{background:#4ade80;color:#052e16}
+.alert{background:#102319;border-color:#285239;color:#bbf7d0}.alert.warning{background:#351111;border-color:#991b1b;color:#fecaca}
+.setting-top strong{color:#4ade80}.setting input{accent-color:#22c55e}
+.log{background:#07120b;border-color:#1d3a29;color:#9ee6b0}
+.pair-overlay{background:#000d07e8}.pair-card{background:linear-gradient(155deg,#102319,#07120b);border-color:#285239;color:#e7f7eb}.pair-close{background:#0b1710;border-color:#285239;color:#bbf7d0}.pair-orb{background:linear-gradient(145deg,#4ade80,#15803d);color:#052e16}.pair-copy,.pair-tip{color:#9db9a5}.pair-status{background:#102319;border-color:#285239;color:#bbf7d0}.pair-actions .soft{color:#bbf7d0}
+:fullscreen{background:#050b07}
+@media(min-width:651px){body{cursor:default}.drive-note:after{content:" · Desktop: use ↑ ↓ ← → keys";color:#4ade80}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -66,7 +87,7 @@ body.obstacle-warning .sensor{background:linear-gradient(150deg,#581c1c,#991b1b)
     <circle cx="34" cy="116" r="7" fill="#bbf7d0"/><circle cx="266" cy="116" r="7" fill="#bbf7d0"/>
    </svg>
    <div class="distance-row"><div><div class="distance" id="distance">—</div><div class="unit">CM · DISTANCE</div></div><div class="sensor-state" id="sensorState">WAITING FOR ROBOT</div></div>
-   <div class="sensor-tools"><button class="sensor-action" id="scanRoom">⌕ Scan room</button><button class="sensor-action" id="motionMode">Movement sensor: OFF</button></div>
+   <div class="sensor-tools"><button class="sensor-action" id="scanRoom">⌕ Scan for obstacles</button><button class="sensor-action" id="motionMode">Movement sensor: OFF</button></div>
    <div class="scan-result" id="scanResult">Connect your mBot to scan its surroundings.</div>
   </div>
   <div class="alert" id="alert">Connect your mBot to start controlling it.</div>
@@ -86,7 +107,7 @@ body.obstacle-warning .sensor{background:linear-gradient(150deg,#581c1c,#991b1b)
 (()=>{
 const $=id=>document.getElementById(id);
 const SERVICE='0000ffe1-0000-1000-8000-00805f9b34fb',WRITE='0000ffe3-0000-1000-8000-00805f9b34fb',NOTIFY='0000ffe2-0000-1000-8000-00805f9b34fb';
-let device=null,server=null,writeChar=null,notifyChar=null,connected=false,requestId=1,moveTimer=null,sensorTimer=null,activeButton=null,ultrasonicPort=3,motionBusy=false;
+let device=null,server=null,writeChar=null,notifyChar=null,connected=false,requestId=1,moveTimer=null,sensorTimer=null,activeButton=null,ultrasonicPort=3,motionBusy=false,activeDirection=null,alarmTimer=null,audioCtx=null,alarmOn=false;
 function log(message){$('log').textContent=new Date().toLocaleTimeString()+'  '+message+'\n'+$('log').textContent.slice(0,1000)}
 function status(message,on=false){$('status').textContent=message;$('dot').classList.toggle('on',on)}
 function packet(bytes){return new Uint8Array([0xff,0x55,bytes.length,...bytes])}
@@ -95,7 +116,7 @@ function int16(n){n=Math.max(-255,Math.min(255,Math.round(n)));return[n&255,(n>>
 async function motors(left,right){await send([requestId++&255,2,10,9,...int16(left)]);await send([requestId++&255,2,10,10,...int16(right)])}
 async function stopMotors(){if(!connected)return;try{await motors(0,0)}catch(e){log('Stop command failed: '+e.message)}}
 function speed(){return Math.round(Number($('speed').value)*2.55)}
-async function drive(direction){if(!connected)return;const p=speed();let l=0,r=0;if(direction==='forward'){l=-p;r=p}else if(direction==='backward'){l=p;r=-p}else if(direction==='left'){l=-p;r=-p}else if(direction==='right'){l=p;r=p}await motors(l,r)}
+async function drive(direction){if(!connected)return;const p=speed();let l=0,r=0;if(direction==='forward'){l=-p;r=p}else if(direction==='backward'){l=p;r=-p}else if(direction==='left'){l=-Math.max(12,Math.round(p/5));r=p}else if(direction==='right'){l=-p;r=Math.max(12,Math.round(p/5))}await motors(l,r)}
 async function readDistance(port=ultrasonicPort){
  if(!connected||!notifyChar)return null;
  const id=requestId++&255;
@@ -116,7 +137,14 @@ async function readDistance(port=ultrasonicPort){
   try{await send([id,1,1,port])}catch(e){finish(null)}
  });
 }
-async function refreshDistance(){const d=await readDistance();if(d===null){$('distance').textContent='—';$('sensorState').textContent='SENSOR NOT RESPONDING';$('alert').textContent='No distance reading. Check the ultrasonic sensor is connected to mCore port 3.';$('alert').classList.remove('warning');document.body.classList.remove('obstacle-warning');return} $('distance').textContent=d.toFixed(1);if(d<=18){$('sensorState').textContent='OBSTACLE VERY CLOSE';$('alert').textContent='Obstacle detected nearby · '+d.toFixed(1)+' cm';$('alert').classList.add('warning');document.body.classList.add('obstacle-warning');if(navigator.vibrate)navigator.vibrate(80)}else{$('sensorState').textContent='SENSOR ONLINE';$('alert').textContent='Path looks clear · live distance updating';$('alert').classList.remove('warning');document.body.classList.remove('obstacle-warning')}}
+async function refreshDistance(){const d=await readDistance();if(d===null){$('distance').textContent='—';$('sensorState').textContent='SENSOR NOT RESPONDING';$('alert').textContent='No distance reading. Check the ultrasonic sensor is connected to mCore port 3.';$('alert').classList.remove('warning');document.body.classList.remove('obstacle-warning');return} $('distance').textContent=d.toFixed(1);if(d<=20){$('sensorState').textContent='OBSTACLE AHEAD';$('alert').textContent='OBSTACLE AHEAD · '+d.toFixed(1)+' cm · STOP';$('alert').classList.add('warning');document.body.classList.add('obstacle-warning');startAlarm();if(activeDirection==='forward'){emergencyStop();$('scanResult').textContent='Forward movement stopped automatically: obstacle detected.';log('Safety stop: obstacle at '+d.toFixed(1)+' cm.')}}else{$('sensorState').textContent='SENSOR ONLINE';$('alert').textContent='Path clear · scanning for obstacles';$('alert').classList.remove('warning');document.body.classList.remove('obstacle-warning');stopAlarm()}}
+function startAlarm(){
+ if(alarmOn)return;alarmOn=true;
+ if(navigator.vibrate)navigator.vibrate([180,100,180]);
+ try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='square';osc.frequency.value=880;gain.gain.value=.045;osc.connect(gain);gain.connect(audioCtx.destination);osc.start();alarmTimer=setTimeout(()=>{try{osc.stop()}catch(_){}alarmOn=false},700)}catch(e){alarmOn=false}
+ if(connected)send([requestId++&255,2,34,0x70,0x03,0x90,0x01]).catch(()=>{});
+}
+function stopAlarm(){if(alarmTimer){clearTimeout(alarmTimer);alarmTimer=null}alarmOn=false}
 function pairing(show){$('pairOverlay').classList.toggle('show',show)}
 function pairingState(kind,title,copy,label,tip){$('pairTitle').textContent=title;$('pairCopy').textContent=copy;$('pairStatus').querySelector('span').textContent=label;$('pairTip').textContent=tip||'';$('pairStatus').classList.toggle('success',kind==='success');$('pairOrb').classList.toggle('done',kind==='success');$('pairOrb').textContent=kind==='success'?'✓':'O';$('pairStatus').querySelector('i').style.display=kind==='success'?'none':'block';$('pairCancel').hidden=kind==='success';$('pairClose').hidden=kind==='connecting';$('pairDone').hidden=kind!=='success'}
 async function connect(){
@@ -183,7 +211,7 @@ async function scanRoom(){
  if(!connected||scanning)return;
  scanning=true;$('scanRoom').disabled=true;$('motionMode').disabled=true;
  clearInterval(sensorTimer);clearInterval(motionTimer);
- $('sensorPanel').classList.add('scan-active');$('scanResult').textContent='Scanning… turning slowly and measuring the room.';
+ $('sensorPanel').classList.add('scan-active');$('scanResult').textContent='Scanning… rotating and checking for obstacles. Keep the area clear.';
  log('Room scan started. Keep the area clear.');
  const samples=[];
  try{
@@ -197,7 +225,7 @@ async function scanRoom(){
   await stopMotors();
   if(samples.length){
    const nearest=Math.min(...samples),farthest=Math.max(...samples),avg=samples.reduce((a,b)=>a+b,0)/samples.length;
-   $('scanResult').textContent='Scan complete · nearest '+nearest.toFixed(0)+' cm · farthest '+farthest.toFixed(0)+' cm';
+   $('scanResult').textContent='Obstacle sweep complete · nearest '+nearest.toFixed(0)+' cm · farthest '+farthest.toFixed(0)+' cm';
    log('Room scan: '+samples.length+' readings; nearest '+nearest.toFixed(1)+' cm, farthest '+farthest.toFixed(1)+' cm.');
   }else{$('scanResult').textContent='No scan readings. Check the ultrasonic sensor and its port.';log('Room scan returned no readings.')}
  }catch(e){await stopMotors();$('scanResult').textContent='Scan stopped: '+e.message;log('Scan error: '+e.message)}
@@ -231,9 +259,9 @@ function toggleMotion(){
  if(motionEnabled){startMotionMode();log('Movement sensor mode enabled (ultrasonic movement detection).')}
  else{clearInterval(motionTimer);$('sensorPanel').classList.remove('motion-detected');$('sensorState').textContent='SENSOR ONLINE';$('scanResult').textContent='Movement sensor switched off.';sensorTimer=setInterval(()=>refreshDistance().catch(e=>log(e.message)),850);log('Movement sensor mode disabled.')}
 }
-function onDisconnect(){clearInterval(sensorTimer);clearInterval(motionTimer);clearInterval(moveTimer);motionEnabled=false;scanning=false;$('sensorPanel').classList.remove('motion-on','motion-detected','scan-active');$('motionMode').textContent='Movement sensor: OFF';connected=false;writeChar=null;notifyChar=null;activeButton=null;document.querySelectorAll('[data-move]').forEach(b=>b.classList.remove('active'));status('Disconnected');$('connect').disabled=false;$('disconnect').disabled=true;$('distance').textContent='—';$('sensorState').textContent='WAITING FOR ROBOT';$('robotName').textContent='Your mBot, at a glance.';$('alert').textContent='Robot disconnected. Connect again to continue.';$('alert').classList.remove('warning');document.body.classList.remove('obstacle-warning');log('Bluetooth disconnected.')}
+function onDisconnect(){stopAlarm();clearInterval(sensorTimer);clearInterval(motionTimer);clearInterval(moveTimer);motionEnabled=false;scanning=false;$('sensorPanel').classList.remove('motion-on','motion-detected','scan-active');$('motionMode').textContent='Movement sensor: OFF';connected=false;writeChar=null;notifyChar=null;activeButton=null;document.querySelectorAll('[data-move]').forEach(b=>b.classList.remove('active'));status('Disconnected');$('connect').disabled=false;$('disconnect').disabled=true;$('distance').textContent='—';$('sensorState').textContent='WAITING FOR ROBOT';$('robotName').textContent='Your mBot, at a glance.';$('alert').textContent='Robot disconnected. Connect again to continue.';$('alert').classList.remove('warning');document.body.classList.remove('obstacle-warning');log('Bluetooth disconnected.')}
 async function disconnect(){await stopMotors();if(device?.gatt?.connected)device.gatt.disconnect();onDisconnect()}
-function emergencyStop(){clearInterval(moveTimer);activeButton=null;document.querySelectorAll('[data-move]').forEach(b=>b.classList.remove('active'));stopMotors();log('Emergency stop pressed. Motors stopped.')}
+function emergencyStop(){clearInterval(moveTimer);activeButton=null;activeDirection=null;document.querySelectorAll('[data-move]').forEach(b=>b.classList.remove('active'));stopMotors();log('Emergency stop pressed. Motors stopped.')}
 $('scanRoom').addEventListener('click',scanRoom);$('motionMode').addEventListener('click',toggleMotion);$('pairClose').addEventListener('click',()=>pairing(false));$('pairCancel').addEventListener('click',()=>{if(!$('pairDone').hidden||connected){pairing(false);return}if(!$('connect').disabled){connect();return}pairing(false)});$('pairDone').addEventListener('click',()=>pairing(false));$('pairOverlay').addEventListener('click',e=>{if(e.target===$('pairOverlay'))pairing(false)});$('connect').addEventListener('click',()=>connect());
 $('disconnect').addEventListener('click',disconnect);
 $('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){log('Fullscreen unavailable: '+e.message)}});
@@ -242,11 +270,26 @@ $('speed').addEventListener('input',()=>$('speedValue').textContent=$('speed').v
 $('slow').addEventListener('click',()=>{$('speed').value=20;$('speedValue').textContent='20'});
 $('normal').addEventListener('click',()=>{$('speed').value=35;$('speedValue').textContent='35'});
 document.querySelectorAll('[data-move]').forEach(button=>{
- const start=async e=>{e.preventDefault();if(!connected)return;try{button.setPointerCapture(e.pointerId)}catch(_){}clearInterval(moveTimer);document.querySelectorAll('[data-move]').forEach(b=>b.classList.remove('active'));button.classList.add('active');activeButton=button;try{await drive(button.dataset.move);moveTimer=setInterval(()=>{if(activeButton===button)drive(button.dataset.move).catch(err=>{log(err.message);emergencyStop()})},180)}catch(err){log('Drive error: '+err.message);emergencyStop()}};
- const end=e=>{if(e)e.preventDefault();if(activeButton!==button)return;clearInterval(moveTimer);activeButton=null;button.classList.remove('active');stopMotors()};
+ const start=async e=>{e.preventDefault();if(!connected)return;try{button.setPointerCapture(e.pointerId)}catch(_){}clearInterval(moveTimer);document.querySelectorAll('[data-move]').forEach(b=>b.classList.remove('active'));button.classList.add('active');activeButton=button;activeDirection=button.dataset.move;try{await drive(button.dataset.move);moveTimer=setInterval(()=>{if(activeButton===button)drive(button.dataset.move).catch(err=>{log(err.message);emergencyStop()})},180)}catch(err){log('Drive error: '+err.message);emergencyStop()}};
+ const end=e=>{if(e)e.preventDefault();if(activeButton!==button)return;clearInterval(moveTimer);activeButton=null;activeDirection=null;button.classList.remove('active');stopMotors()};
  button.addEventListener('pointerdown',start);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>button.addEventListener(ev,end));
 });
-window.addEventListener('blur',emergencyStop);document.addEventListener('visibilitychange',()=>{if(document.hidden)emergencyStop()});
+const keyMap={ArrowUp:'forward',ArrowDown:'backward',ArrowLeft:'left',ArrowRight:'right'};
+const heldKeys=new Set();
+window.addEventListener('keydown',e=>{
+ const direction=keyMap[e.key];if(!direction||e.repeat||!connected)return;
+ e.preventDefault();if(heldKeys.size)return;
+ heldKeys.add(e.key);activeDirection=direction;
+ document.querySelectorAll('[data-move]').forEach(b=>b.classList.toggle('active',b.dataset.move===direction));
+ clearInterval(moveTimer);
+ drive(direction).then(()=>{moveTimer=setInterval(()=>{if(heldKeys.has(e.key)&&activeDirection===direction)drive(direction).catch(err=>{log(err.message);emergencyStop()})},180)}).catch(err=>{log('Keyboard drive error: '+err.message);emergencyStop()});
+});
+window.addEventListener('keyup',e=>{
+ if(!keyMap[e.key]||!heldKeys.has(e.key))return;e.preventDefault();heldKeys.delete(e.key);
+ if(heldKeys.size===0){clearInterval(moveTimer);activeDirection=null;document.querySelectorAll('[data-move]').forEach(b=>b.classList.remove('active'));stopMotors()}
+});
+window.addEventListener('blur',()=>{heldKeys.clear();emergencyStop()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)emergencyStop()});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('button'))e.preventDefault()});
 })();
 </script>
