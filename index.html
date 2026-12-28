@@ -64,16 +64,45 @@ const $=id=>document.getElementById(id);let device=null,server=null,writeChar=nu
 const SERVICE='0000ffe1-0000-1000-8000-00805f9b34fb',WRITE='0000ffe3-0000-1000-8000-00805f9b34fb',NOTIFY='0000ffe2-0000-1000-8000-00805f9b34fb';
 
 let activeMode='full',musicPlaying=false,codeSteps=[],codeRunning=false,approachRunning=false;
-const NOTES={C4:262,D4:294,E4:330,F4:349,G4:392,A4:440,B4:494,C5:523,D5:587,E5:659,F5:698,G5:784,A5:880};
+const NOTES={C4:262,D4:294,E4:330,F4:349,G4:392,A4:440,B4:494,C5:523,D5:587,E5:659,F5:698,G5:784,A5:880,B5:988};
 const songs={
- birthday:[['G4',300],['G4',300],['A4',600],['G4',600],['C5',600],['B4',900],['G4',300],['G4',300],['A4',600],['G4',600],['D5',600],['C5',900],['G4',300],['G4',300],['G5',600],['E5',600],['C5',600],['B4',600],['A4',900],['F5',300],['F5',300],['E5',600],['C5',600],['D5',600],['C5',1000]],
- jingle:[['E5',350],['E5',350],['E5',700],['E5',350],['E5',350],['E5',700],['E5',350],['G5',350],['C5',500],['D5',250],['E5',1000],['F5',350],['F5',350],['F5',500],['F5',350],['F5',350],['E5',350],['E5',350],['E5',350],['E5',350],['D5',350],['D5',350],['E5',350],['D5',700],['G5',700]],
- merry:[['G4',350],['C5',350],['C5',250],['D5',250],['C5',250],['B4',250],['A4',500],['A4',350],['D5',350],['D5',250],['E5',250],['D5',250],['C5',250],['B4',500],['G4',350],['E5',350],['E5',250],['F5',250],['E5',250],['D5',250],['C5',500]],
- festive:[['C5',220],['E5',220],['G5',400],['E5',220],['G5',220],['A5',400],['G5',220],['E5',220],['D5',500],['C5',220],['D5',220],['E5',600],['G5',250],['A5',250],['G5',650]]
+ birthday:[['G4',240],['G4',120],['A4',360],['G4',360],['C5',360],['B4',650],['R',130],['G4',240],['G4',120],['A4',360],['G4',360],['D5',360],['C5',650],['R',180],['G4',240],['G4',120],['G5',360],['E5',360],['C5',360],['B4',360],['A4',650],['R',160],['F5',240],['F5',120],['E5',360],['C5',360],['D5',360],['C5',800]],
+ jingle:[['E5',260],['E5',260],['E5',520],['R',110],['E5',260],['E5',260],['E5',520],['R',110],['E5',260],['G5',260],['C5',390],['D5',180],['E5',780],['R',150],['F5',260],['F5',260],['F5',390],['F5',260],['F5',260],['E5',260],['E5',260],['E5',180],['E5',180],['D5',260],['D5',260],['E5',260],['D5',520],['G5',650]],
+ merry:[['G4',300],['C5',300],['C5',170],['D5',170],['C5',170],['B4',170],['A4',480],['R',110],['A4',300],['D5',300],['D5',170],['E5',170],['D5',170],['C5',170],['B4',480],['R',110],['G4',300],['E5',300],['E5',170],['F5',170],['E5',170],['D5',170],['C5',600]],
+ festive:[['C5',180],['E5',180],['G5',420],['R',100],['E5',180],['G5',180],['A5',420],['G5',180],['E5',180],['D5',500],['R',100],['C5',180],['D5',180],['E5',560],['G5',180],['A5',180],['G5',700]]
 };
-async function playTone(note,duration=300){if(!connected)throw Error('Connect your mBot first');const hz=typeof note==='number'?note:(NOTES[note]||440);const n=requestId++&255;await send([n,2,34,0,8,hz&255,(hz>>8)&255]);await wait(duration);const off=requestId++&255;await send([off,2,34,0,8,0,0]);}
-async function stopMusic(){musicPlaying=false;try{if(connected){const n=requestId++&255;await send([n,2,34,0,8,0,0])}}catch(e){}$('musicStatus').textContent='Music stopped.'}
-async function playSong(name){if(!connected){$('musicStatus').textContent='Connect your mBot first, then choose a song.';return}if(musicPlaying)await stopMusic();musicPlaying=true;const seq=songs[name]||songs.festive;$('musicStatus').textContent='Playing '+name+' on the mBot buzzer…';try{for(const [note,dur] of seq){if(!musicPlaying)break;await playTone(note,dur);await wait(35)}}catch(e){$('musicStatus').textContent='Playback stopped: '+e.message}musicPlaying=false;if(name==='festive')$('musicStatus').textContent='Finished the original festive tune.';else $('musicStatus').textContent='Finished playing '+name+'.'}
+async function sendBuzzer(hz,duration){
+ if(!connected)throw Error('Connect your mBot first');
+ const n=requestId++&255,ms=Math.max(0,Math.min(3000,Math.round(duration)));
+ const freq=Math.max(0,Math.min(4000,Math.round(hz)));
+ await send([n,2,34,0,freq&255,(freq>>8)&255,ms&255,(ms>>8)&255]);
+}
+async function playTone(note,duration=300){
+ const hz=note==='R'?0:(typeof note==='number'?note:(NOTES[note]||440));
+ await sendBuzzer(hz,duration);
+ await wait(duration+18);
+}
+async function stopMusic(){
+ musicPlaying=false;
+ try{if(connected)await sendBuzzer(0,0)}catch(e){}
+ $('musicStatus').textContent='Music stopped.';
+}
+async function playSong(name){
+ if(!connected){$('musicStatus').textContent='Connect your mBot first, then choose a song.';return}
+ if(musicPlaying)await stopMusic();
+ musicPlaying=true;
+ const seq=songs[name]||songs.festive;
+ $('musicStatus').textContent='Playing '+name+' with varied notes, rhythm and rests…';
+ try{
+  for(const [note,dur] of seq){
+   if(!musicPlaying)break;
+   await playTone(note,dur);
+  }
+ }catch(e){$('musicStatus').textContent='Playback stopped: '+e.message}
+ musicPlaying=false;
+ if(name==='festive')$('musicStatus').textContent='Finished the original festive tune.';
+ else $('musicStatus').textContent='Finished playing '+name+'.';
+}
 function showMode(mode){activeMode=mode;$('modeOverlay').classList.add('hidden');$('musicPanel').classList.toggle('active',mode==='music');$('codePanel').classList.toggle('active',mode==='code');document.querySelector('.shell').style.display=(mode==='music'||mode==='code')?'none':'grid';document.querySelector('.desk').style.display='grid';document.querySelector('.drivecard').style.display=(mode==='drive'||mode==='full')?'flex':'none';document.querySelector('.centercol').style.display=(mode==='explore'||mode==='full'||mode==='approach')?'grid':'none';document.querySelector('.side').style.display=(mode==='full')?'flex':'none';document.querySelector('.desk').style.gridTemplateColumns=mode==='full'?'minmax(270px,.9fr) minmax(340px,1.2fr) minmax(245px,.8fr)':'minmax(0,1fr)';if(mode==='approach'){approachAndPlay()}if(mode==='explore')$('exploreTitle').textContent='Explore mode ready';}
 function showChooser(){if(codeRunning||approachRunning||musicPlaying)return;$('musicPanel').classList.remove('active');$('codePanel').classList.remove('active');document.querySelector('.shell').style.display='grid';$('modeOverlay').classList.remove('hidden')}
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>showMode(b.dataset.mode)));
