@@ -86,7 +86,7 @@ body.obstacle-warning .sensor{background:linear-gradient(150deg,#581c1c,#991b1b)
 (()=>{
 const $=id=>document.getElementById(id);
 const SERVICE='0000ffe1-0000-1000-8000-00805f9b34fb',WRITE='0000ffe3-0000-1000-8000-00805f9b34fb',NOTIFY='0000ffe2-0000-1000-8000-00805f9b34fb';
-let device=null,server=null,writeChar=null,notifyChar=null,connected=false,requestId=1,moveTimer=null,sensorTimer=null,activeButton=null;
+let device=null,server=null,writeChar=null,notifyChar=null,connected=false,requestId=1,moveTimer=null,sensorTimer=null,activeButton=null,ultrasonicPort=3,motionBusy=false;
 function log(message){$('log').textContent=new Date().toLocaleTimeString()+'  '+message+'\n'+$('log').textContent.slice(0,1000)}
 function status(message,on=false){$('status').textContent=message;$('dot').classList.toggle('on',on)}
 function packet(bytes){return new Uint8Array([0xff,0x55,bytes.length,...bytes])}
@@ -96,7 +96,7 @@ async function motors(left,right){await send([requestId++&255,2,10,9,...int16(le
 async function stopMotors(){if(!connected)return;try{await motors(0,0)}catch(e){log('Stop command failed: '+e.message)}}
 function speed(){return Math.round(Number($('speed').value)*2.55)}
 async function drive(direction){if(!connected)return;const p=speed();let l=0,r=0;if(direction==='forward'){l=-p;r=p}else if(direction==='backward'){l=p;r=-p}else if(direction==='left'){l=-p;r=-p}else if(direction==='right'){l=p;r=p}await motors(l,r)}
-async function readDistance(){
+async function readDistance(port=ultrasonicPort){
  if(!connected||!notifyChar)return null;
  const id=requestId++&255;
  return new Promise(async resolve=>{
@@ -113,7 +113,7 @@ async function readDistance(){
    }
   };
   notifyChar.addEventListener('characteristicvaluechanged',handler);
-  try{await send([id,1,1,3])}catch(e){finish(null)}
+  try{await send([id,1,1,port])}catch(e){finish(null)}
  });
 }
 async function refreshDistance(){const d=await readDistance();if(d===null){$('distance').textContent='—';$('sensorState').textContent='SENSOR NOT RESPONDING';$('alert').textContent='No distance reading. Check the ultrasonic sensor is connected to mCore port 3.';$('alert').classList.remove('warning');document.body.classList.remove('obstacle-warning');return} $('distance').textContent=d.toFixed(1);if(d<=18){$('sensorState').textContent='OBSTACLE VERY CLOSE';$('alert').textContent='Obstacle detected nearby · '+d.toFixed(1)+' cm';$('alert').classList.add('warning');document.body.classList.add('obstacle-warning');if(navigator.vibrate)navigator.vibrate(80)}else{$('sensorState').textContent='SENSOR ONLINE';$('alert').textContent='Path looks clear · live distance updating';$('alert').classList.remove('warning');document.body.classList.remove('obstacle-warning')}}
@@ -151,6 +151,9 @@ async function connect(){
   $('sensorState').textContent='CHECKING SENSOR…';
   log('Connected to '+(device.name||'mBot')+'. Checking ultrasonic sensor…');
   await stopMotors();
+  let sensorFound=false;
+  for(const port of [3,4,2,1]){const test=await readDistance(port);if(test!==null){ultrasonicPort=port;sensorFound=true;$('scanResult').textContent='Ultrasonic sensor found on port '+port;log('Ultrasonic sensor detected on port '+port+'.');break}}
+  if(!sensorFound)log('No ultrasonic response on ports 3, 4, 2 or 1.');
   await refreshDistance();
   clearInterval(sensorTimer);
   sensorTimer=setInterval(()=>refreshDistance().catch(e=>log('Sensor error: '+e.message)),850);
@@ -204,7 +207,7 @@ function startMotionMode(){
  clearInterval(sensorTimer);clearInterval(motionTimer);motionLast=null;
  motionTimer=setInterval(async()=>{
   if(!connected||!motionEnabled)return;
-  const d=await readDistance();if(d===null)return;
+  if(motionBusy)return;motionBusy=true;const d=await readDistance();motionBusy=false;if(d===null)return;
   $('distance').textContent=d.toFixed(1);
   if(motionLast!==null&&Math.abs(d-motionLast)>=7){
    $('sensorPanel').classList.add('motion-detected');
