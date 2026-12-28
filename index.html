@@ -71,7 +71,7 @@ body.obstacle-warning{animation:wholeRedPulse .48s ease-in-out infinite alternat
 <div class="mode-overlay" id="modeOverlay"><div class="mode-window"><div class="mode-head"><div><h2>OWL CONTROL</h2><p>Choose your control layout.</p></div><div class="logo">O</div></div><div class="mode-grid"><button class="mode-tile" data-mode="full"><div class="mode-icon">🎛️</div><strong>Full control panel</strong><span>Complete robot controls, live sensor tracker, speed settings and explore tools.</span></button><button class="mode-tile" data-mode="phone"><div class="mode-icon">📱</div><strong>Phone mode</strong><span>Simple remote control and live front-sensor tracker.</span></button></div></div></div>
 <div class="mode-panel" id="codePanel"><div class="mode-panel-inner"><div class="panel-top"><h2>🧩 Code your mBot</h2><button data-back>← MODES</button></div><p class="code-hint">Add simple action blocks to make a program. Connect your robot before running. Keep the program short and test in a clear space.</p><div class="code-row"><select id="codeAction"><option value="forward">Move forward</option><option value="backward">Move backward</option><option value="left">Turn left</option><option value="right">Turn right</option><option value="beep">Play beep</option><option value="wait">Wait</option><option value="stop">Stop</option></select><select id="codeDuration"><option value="300">0.3 seconds</option><option value="600" selected>0.6 seconds</option><option value="1000">1 second</option><option value="1500">1.5 seconds</option></select><button id="addCode">＋ ADD BLOCK</button></div><div class="code-list" id="codeList"><div class="code-step">Your program is empty. Add a block above.</div></div><div class="code-actions"><button class="primary" id="runCode">▶ RUN PROGRAM</button><button id="clearCode">CLEAR</button><button id="stopCode">■ STOP</button></div><p class="code-hint" id="codeStatus">Ready to build.</p></div></div>
 <div class="shell">
-<header><div class="brand"><div class="logo">O</div><div><h1>OWL CONTROL</h1><p>ROBOT NAVIGATION SYSTEM</p></div></div><div class="headright"><div class="status"><i class="dot" id="dot"></i><span id="status">NOT CONNECTED</span></div><button class="connect" id="connect">CONNECT</button><button class="disconnect" id="disconnect" disabled>DISCONNECT</button><button class="disconnect" id="modeMenu">MODES</button><button class="disconnect" id="fullscreen">⛶ FULLSCREEN</button></div></header>
+<header><div class="brand"><div class="logo">O</div><div><h1>OWL CONTROL</h1><p>ROBOT NAVIGATION SYSTEM</p></div></div><div class="headright"><div class="status"><i class="dot" id="dot"></i><span id="status">NOT CONNECTED</span></div><button class="connect" id="connect">CONNECT</button><button class="disconnect" id="disconnect" disabled>DISCONNECT</button><button class="disconnect" id="modeMenu">MODES</button><button class="disconnect" id="dualWindow">2 SCREENS</button><button class="disconnect" id="fullscreen">⛶ FULLSCREEN</button></div></header>
 <div class="desk">
 <section class="card drivecard"><div class="cardtitle"><h2>Manual drive</h2><span class="eyebrow">HOLD TO MOVE</span></div><div class="pad">
 <span class="blank"></span><button data-move="forward" aria-label="Forward">↑</button><span class="blank"></span>
@@ -90,6 +90,33 @@ const SERVICE='0000ffe1-0000-1000-8000-00805f9b34fb',WRITE='0000ffe3-0000-1000-8
 
 let activeMode='full',musicPlaying=false,codeSteps=[],codeRunning=false,approachRunning=false;
 function showMode(mode){const phoneDevice=window.matchMedia('(max-width:650px)').matches;if(phoneDevice)mode='phone';activeMode=mode;$('modeOverlay').classList.add('hidden');document.body.classList.toggle('phone-mode',mode==='phone');document.querySelector('.shell').style.display='grid';document.querySelector('.desk').style.display='grid';document.querySelector('.drivecard').style.display='flex';document.querySelector('.centercol').style.display='grid';document.querySelector('.side').style.display=mode==='full'?'flex':'none';document.querySelector('.desk').style.gridTemplateColumns=mode==='phone'?'minmax(0,1fr)':'minmax(270px,.9fr) minmax(340px,1.2fr) minmax(245px,.8fr)';$('exploreTitle').textContent=mode==='phone'?'Live front tracker':'Ready to explore';$('exploreText').textContent=mode==='phone'?'Front distance sensor':'The robot will move forward, check its front sensor and turn on the spot when something is in the way.'}
+let trackerWindow=null,trackerSyncTimer=null;
+function openDualWindow(){
+ if(window.matchMedia('(max-width:650px)').matches){log('Second-screen mode is available on desktop and tablets.');return}
+ if(trackerWindow&&!trackerWindow.closed){trackerWindow.focus();return}
+ trackerWindow=window.open('about:blank','owl_tracker_window','popup,width=620,height=850,resizable=yes,scrollbars=no');
+ if(!trackerWindow){log('The browser blocked the second window. Allow pop-ups for this site and try again.');return}
+ const styles=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
+ trackerWindow.document.open();
+ trackerWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Owl · Tracker screen</title><style>'+styles+'html,body{height:100%;overflow:auto}body{padding:14px;background:#030d07}.centercol{width:100%;height:calc(100vh - 28px);grid-template-rows:minmax(0,1fr) auto}.card{min-height:0}.explorecard{min-height:0}.second-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;color:#dcfce7;font:800 13px system-ui;letter-spacing:.08em}.second-head small{color:#8fa1b8;font-weight:500;letter-spacing:0}.centercol .exploreactions button{cursor:pointer}</style></head><body><div class="second-head"><span>OWL · LIVE TRACKER</span><small>Synced with control window</small></div><main id="trackerMount"></main></body></html>');
+ trackerWindow.document.close();
+ const mainPanel=document.querySelector('.centercol'),mount=trackerWindow.document.getElementById('trackerMount');
+ function syncTracker(){
+  if(!trackerWindow||trackerWindow.closed){closeDualWindow();return}
+  mount.innerHTML=mainPanel.innerHTML;
+  ['explore','knockdown','stopExplore'].forEach(id=>{const b=mount.querySelector('#'+id);if(b)b.addEventListener('click',()=>{const source=document.getElementById(id);if(source&&!source.disabled)source.click()})});
+ }
+ syncTracker();trackerSyncTimer=setInterval(syncTracker,250);
+ mainPanel.style.display='none';
+ trackerWindow.addEventListener('beforeunload',closeDualWindow);
+ log('Second screen opened. Manual driving stays in this window; tracker and explore controls are on the second screen.');
+}
+function closeDualWindow(){
+ clearInterval(trackerSyncTimer);trackerSyncTimer=null;
+ const p=document.querySelector('.centercol');if(p)p.style.display='grid';
+ trackerWindow=null;
+}
+$('dualWindow').addEventListener('click',openDualWindow);
 function showChooser(){if(window.matchMedia('(max-width:650px)').matches){showMode('phone');return}$('modeOverlay').classList.remove('hidden')}
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>showMode(b.dataset.mode)));
 // Phones are locked to Phone Mode in both orientations. Tablets and desktops can choose either layout.
