@@ -58,32 +58,42 @@ async function startKnockdown(){
  if(!connected||!notifyChar||exploring||knocking)return;
  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume()}catch(e){}
  knocking=true;$('explore').disabled=true;$('knockdown').disabled=true;$('stopExplore').disabled=false;
- $('modeLabel').textContent='KNOCKDOWN';$('exploreTitle').textContent='Looking for an object';$('exploreText').textContent='Approaches in powered bursts, gives one short nudge, then checks and stops.';
- log('Knockdown mode started. Use only lightweight, safe objects on a clear floor.');
+ $('modeLabel').textContent='FULL POWER';$('exploreTitle').textContent='Full-power approach';$('exploreText').textContent='Driving forward at full motor power until close to the object, then one short full-power push.';
+ log('FULL-POWER knockdown started. Keep people, pets and fragile objects clear.');
  try{
-  let d=null,steps=0;
-  while(knocking&&connected&&steps<18){
+  let d=await refreshDistance();
+  if(d===null){alertObstacle(null);$('exploreTitle').textContent='Sensor not responding';$('exploreText').textContent='Stopped because the distance sensor did not return a reading.';log('Full-power mode cancelled: no sensor reading.');return}
+  if(d>55){await stopMotors();$('exploreTitle').textContent='Nothing in the way';$('exploreText').textContent='No object within 55 cm. Robot stays stopped.';log('Nothing detected in front. Staying stopped.');return}
+  const fullPower=255;
+  const started=Date.now();
+  $('exploreTitle').textContent='Driving at FULL POWER';
+  $('exploreText').textContent='Continuous forward drive. The robot will stop when the object is close or after the safety time limit.';
+  log('Full motor output: 255/255. Continuous forward approach.');
+  await motors(-fullPower,fullPower);
+  while(knocking&&connected&&Date.now()-started<2200){
+   await wait(120);
    d=await refreshDistance();
    if(!knocking)return;
-   if(d===null){alertObstacle(null);$('exploreText').textContent='Sensor lost. Motors stopped for safety.';log('Knockdown stopped: no ultrasonic reading.');return}
-   if(d<=13)break;
-   if(d>55){await stopMotors();$('exploreTitle').textContent='Nothing in the way';$('exploreText').textContent='No nearby object detected. The robot has stopped.';log('Nothing detected in front. Staying stopped.');return}
-   clearObstacleAlert();$('exploreTitle').textContent='Approaching slowly';$('exploreText').textContent='Object detected '+d.toFixed(0)+' cm ahead. Moving in short, slow bursts.';
-   const approachPower=Math.max(115,Math.min(135,speed()));log('Approach motor command: '+approachPower+' power.');await motors(-approachPower,approachPower);await wait(180);await stopMotors();await wait(180);steps++;
+   if(d===null){await stopMotors();alertObstacle(null);$('exploreTitle').textContent='Sensor lost — stopped';$('exploreText').textContent='Distance sensor stopped responding. Motors stopped.';log('Sensor lost during full-power approach.');return}
+   if(d<=11)break;
+   if(d>65){await stopMotors();$('exploreTitle').textContent='Path clear — stopped';$('exploreText').textContent='The object is no longer detected in front.';log('Object no longer detected. Stopped.');return}
   }
+  await stopMotors();
   if(!knocking)return;
+  if(Date.now()-started>=2200){$('exploreTitle').textContent='Approach time limit';$('exploreText').textContent='Stopped after the maximum full-power approach time. Check the space and try again.';log('Approach time limit reached; stopped.');return}
   d=await refreshDistance();
-  if(d===null){log('Knockdown stopped: sensor reading unavailable.');return}
-  if(d>55){$('exploreTitle').textContent='Nothing in the way';$('exploreText').textContent='The path is clear, so the robot has stopped.';return}
-  $('exploreTitle').textContent='Object ahead — gentle nudge';$('exploreText').textContent='Applying one firmer, short nudge, then checking again.';
+  if(d===null||d>20){$('exploreTitle').textContent='Stopped — check distance';$('exploreText').textContent='Could not confirm the object is close enough for a push.';log('No safe close-range confirmation; stopped.');return}
+  $('exploreTitle').textContent='FULL-POWER PUSH';
+  $('exploreText').textContent='One brief full-power push, then the robot stops and checks the distance.';
   alertObstacle(d);
-  const nudgePower=Math.max(135,Math.min(155,speed()));log('Nudge motor command: '+nudgePower+' power for 220 ms.');await motors(-nudgePower,nudgePower);await wait(220);await stopMotors();await wait(400);
+  log('Full-power push: 255/255 for 300 ms.');
+  await motors(-fullPower,fullPower);await wait(300);await stopMotors();await wait(400);
   if(!knocking)return;
   const after=await refreshDistance();
-  if(after===null){$('exploreTitle').textContent='Stopped — sensor uncertain';$('exploreText').textContent='Could not verify the object moved. Robot remains stopped.';log('Post-nudge sensor check failed.');return}
-  if(after>d+8||after>45){$('exploreTitle').textContent='Object moved — stopped';$('exploreText').textContent='The front sensor now sees more space. Motors are stopped.';clearObstacleAlert();log('Object appears to have moved. Knockdown mode stopped.')}
-  else{$('exploreTitle').textContent='Object still ahead — stopped';$('exploreText').textContent='One gentle attempt completed. The robot will not keep pushing.';alertObstacle(after);log('Object still detected after one nudge. Stopped without repeating.')}
- }catch(e){log('Knockdown stopped: '+e.message)}
+  if(after===null){$('exploreTitle').textContent='Stopped — sensor uncertain';$('exploreText').textContent='Could not verify the result. Motors remain stopped.';log('Post-push sensor check failed.');return}
+  if(after>d+8||after>45){$('exploreTitle').textContent='Object moved — stopped';$('exploreText').textContent='The sensor now sees more space. Motors are stopped.';clearObstacleAlert();log('Object appears to have moved after full-power push.')}
+  else{$('exploreTitle').textContent='Object still ahead — stopped';$('exploreText').textContent='One full-power push completed. The robot will not push repeatedly.';alertObstacle(after);log('Object still detected after full-power push. Stopped.')}
+ }catch(e){log('Full-power mode stopped: '+e.message)}
  finally{knocking=false;await stopMotors();$('explore').disabled=!connected||!notifyChar;$('knockdown').disabled=!connected||!notifyChar;$('stopExplore').disabled=true;$('modeLabel').textContent='STANDBY'}
 }
 async function stopKnockdown(){if(!knocking)return;knocking=false;await stopMotors();$('exploreTitle').textContent='Knockdown stopped';$('exploreText').textContent='Motors stopped immediately.';log('Knockdown mode manually stopped.');$('explore').disabled=!connected||!notifyChar;$('knockdown').disabled=!connected||!notifyChar;$('stopExplore').disabled=true;$('modeLabel').textContent='STANDBY'}
