@@ -3,6 +3,18 @@ package uk.co.rohansweb.owl
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
+import android.app.DownloadManager
+import android.net.Uri
+import android.os.Environment
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
+import androidx.core.content.FileProvider
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.io.File
+import java.io.FileOutputStream
 import android.bluetooth.*
 import android.bluetooth.le.*
 import android.content.Context
@@ -42,6 +54,8 @@ class MainActivity : Activity() {
     private var alarmActive = false
     private var nextId = 1
     private var turns = 0
+    private var phoneMode = false
+    private var updateInProgress = false
     private var tone: ToneGenerator? = null
     private lateinit var status: TextView
     private lateinit var distanceView: TextView
@@ -73,6 +87,8 @@ class MainActivity : Activity() {
         window.navigationBarColor = Color.rgb(8, 13, 19)
         window.decorView.systemUiVisibility = 0
         tone = ToneGenerator(AudioManager.STREAM_ALARM, 85)
+        phoneMode = getSharedPreferences("owl", MODE_PRIVATE).getBoolean("phone_mode", false)
+        applyPhoneMode()
         buildUi()
         refreshUi()
     }
@@ -106,6 +122,12 @@ class MainActivity : Activity() {
         brand.addView(text("OWL", 30f, Color.WHITE, true))
         brand.addView(text("ROBOT CONTROL SYSTEM", 10f, muted, true))
         top.addView(brand)
+        val settings = TextView(this).apply {
+            text = "⚙"; textSize = 27f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+            background = rounded(panel, 30); setPadding(dp(12), dp(5), dp(12), dp(5))
+            setOnClickListener { showSettings() }
+        }
+        top.addView(settings, LinearLayout.LayoutParams(dp(48), dp(44)).apply { rightMargin = dp(8) })
         val live = TextView(this).apply {
             text = "● OFFLINE"; textSize = 11f; setTextColor(muted); gravity = Gravity.CENTER
             setPadding(dp(12), dp(9), dp(12), dp(9)); background = rounded(panel, 30)
@@ -212,7 +234,7 @@ class MainActivity : Activity() {
                     setStroke(dp(1), if (directional) Color.rgb(58, 79, 91) else Color.rgb(42, 220, 133))
                 }
             }
-            row.addView(b, LinearLayout.LayoutParams(dp(78), dp(78)).apply { setMargins(dp(7), dp(5), dp(7), dp(5)) })
+            row.addView(b, LinearLayout.LayoutParams(dp(if (phoneMode) 70 else 78), dp(if (phoneMode) 70 else 78)).apply { setMargins(dp(7), dp(5), dp(7), dp(5)) })
             b.setOnTouchListener { _, event ->
                 when (event.action) {
                     MotionEvent.ACTION_DOWN -> { action(); true }
@@ -421,6 +443,115 @@ class MainActivity : Activity() {
             handler.postDelayed({ if (exploring) readDistance() }, 650)
         }
     }
+
+    private fun applyPhoneMode() {
+        requestedOrientation = if (phoneMode) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    }
+
+    private fun showSettings() {
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(22), dp(12), dp(22), dp(8))
+        }
+        layout.addView(text("PHONE MODE", 14f, Color.WHITE, true))
+        layout.addView(text("Use a portrait-first layout with the tracker at the top and touch controls underneath.", 12f, Color.LTGRAY).apply {
+            setPadding(0, dp(5), 0, dp(12))
+        })
+        val phoneSwitch = Switch(this).apply {
+            text = "Enable phone mode"
+            setTextColor(Color.WHITE)
+            isChecked = phoneMode
+        }
+        layout.addView(phoneSwitch)
+        phoneSwitch.setOnCheckedChangeListener { _, checked ->
+            phoneMode = checked
+            getSharedPreferences("owl", MODE_PRIVATE).edit().putBoolean("phone_mode", checked).apply()
+            applyPhoneMode()
+            buildUi()
+            refreshUi()
+        }
+        AlertDialog.Builder(this)
+            .setTitle("OWL SETTINGS")
+            .setView(layout)
+            .setPositiveButton("CHECK FOR UPDATES") { _, _ -> checkForUpdates() }
+            .setNegativeButton("CLOSE", null)
+            .show()
+    }
+
+    private fun checkForUpdates() {
+        if (updateInProgress) return
+        updateInProgress = true
+        Toast.makeText(this, "Checking for OWL updates…", Toast.LENGTH_SHORT).show()
+        Thread {
+            try {
+                val connection = (URL("https://api.github.com/repos/Rohansweb-codexamples/Owl/releases/tags/owl-android-latest").openConnection() as HttpURLConnection)
+                connection.connectTimeout = 12000
+                connection.readTimeout = 12000
+                connection.setRequestProperty("Accept", "application/vnd.github+json")
+                connection.setRequestProperty("User-Agent", "OWL-Android-App")
+                val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+                connection.disconnect()
+                val assets = json.getJSONArray("assets")
+                var apkUrl: String? = null
+                for (i in 0 until assets.length()) {
+                    val asset = assets.getJSONObject(i)
+                    if (asset.optString("name").endsWith(".apk", true)) {
+                        apkUrl = asset.optString("browser_download_url")
+                        break
+                    }
+                }
+                if (apkUrl.isNullOrBlank()) throw Exception("No APK is attached to the latest release.")
+                val target = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "owl-update.apk")
+                target.parentFile?.mkdirs()
+                val download = (URL(apkUrl).openConnection() as HttpURLConnection)
+                download.connectTimeout = 15000
+                download.readTimeout = 30000
+                download.setRequestProperty("User-Agent", "OWL-Android-App")
+                download.inputStream.use { input -> FileOutputStream(target).use { output -> input.copyTo(output) } }
+                download.disconnect()
+                runOnUiThread {
+                    updateInProgress = false
+                    AlertDialog.Builder(this)
+                        .setTitle("Update downloaded")
+                        .setMessage("The latest OWL APK is ready. Android will ask you to approve installing the update.")
+                        .setPositiveButton("INSTALL") { _, _ -> installUpdate(target) }
+                        .setNegativeButton("LATER", null)
+                        .show()
+                }
+            } catch (error: Exception) {
+                runOnUiThread {
+                    updateInProgress = false
+                    AlertDialog.Builder(this).setTitle("Update check failed")
+                        .setMessage(error.message ?: "Could not check for updates. Check your internet connection.")
+                        .setPositiveButton("OK", null).show()
+                }
+            }
+        }.start()
+    }
+
+    private fun installUpdate(file: File) {
+        try {
+            if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+                val intent = Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:$packageName"))
+                startActivity(intent)
+                Toast.makeText(this, "Allow OWL to install updates, then press Settings → Check for updates again.", Toast.LENGTH_LONG).show()
+                return
+            }
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            val intent = Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
+                data = uri
+                flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
+            }
+            startActivity(intent)
+        } catch (error: Exception) {
+            AlertDialog.Builder(this).setTitle("Cannot start installer")
+                .setMessage(error.message ?: "Android could not open the package installer.")
+                .setPositiveButton("OK", null).show()
+        }
+    }
+
     private fun refreshUi() {
         if (::connectButton.isInitialized) connectButton.text = if (connected) "DISCONNECT ROBOT" else "CONNECT TO mBOT"
         if (::exploreButton.isInitialized) exploreButton.isEnabled = connected
