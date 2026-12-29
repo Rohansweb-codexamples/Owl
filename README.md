@@ -1,12 +1,12 @@
 # Owl — mBot Bluetooth Controller
 
-A browser-based controller for the original Makeblock mBot 1 (mCore) with a tablet-friendly driving pad and a supervised obstacle-avoidance mode.
+An online browser controller plus a native Android APK for the original Makeblock mBot 1 (mCore). Both versions use the same BLE service profile and core driving features.
 
 ## Open it
 
 Deploy this repository with GitHub Pages, Vercel, or another static HTTPS host. Open the site in a Web Bluetooth-capable browser (Chrome or Edge on a supported device). Bluetooth access requires HTTPS or localhost.
 
-## mBot 1 setup
+## Android APK\n\nThe native Android project is in `android/`. It requests Android Nearby Devices permissions when Connect is tapped, scans for the mBot BLE device, and connects directly with Android Bluetooth Low Energy APIs (rather than the browser chooser). Every push touching `android/` starts the **Build OWL Android APK** GitHub Actions workflow. Download the `OWL-Controller-APK` artifact from the completed workflow run. This is currently a debug APK for testing; Android may ask you to allow installation from your browser or file manager.\n\n## Online version\n\nThe existing browser controller remains available at https://rohansweb-codexamples.github.io/Owl/ and continues to use Web Bluetooth in a supported browser.\n\n## mBot 1 setup
 
 1. Fit and power on the mBot 1 Bluetooth 4.0 module.
 2. Make sure the mBot is running its normal Makeblock/mBot default firmware. A custom uploaded program may not respond to live protocol commands.
@@ -19,7 +19,7 @@ The controller uses the mBot 1 Makeblock serial protocol over the BLE UART servi
 ## Safety
 
 - Manual driving is hold-to-move; releasing a direction stops the motors.
-- Explore mode checks the front ultrasonic sensor, pauses, reverses and turns when an obstacle is close.
+- Explore mode checks the front ultrasonic sensor and turns to look for a clear route when an obstacle is close.
 - Keep the robot supervised in a clear area. Ultrasonic sensors can miss soft, narrow, angled or low objects. This is not a safety-rated collision prevention system.
 - Use the red STOP control or disconnect to stop the robot. Browser/device disconnects also trigger a stop attempt when possible.
 
