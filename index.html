@@ -384,7 +384,7 @@ document.addEventListener('dragstart',event=>{if(event.target.closest('button,[r
 
 /* USB serial transport for original mBot 1 / mCore */
 let owlSerialPort=null,owlSerialWriter=null,owlSerialReader=null,owlSerialBuffer=[];
-const owlSerialNotify=new EventTarget();
+const owlSerialNotify={listeners:new Set(),addEventListener(type,fn){if(type==='characteristicvaluechanged')this.listeners.add(fn)},removeEventListener(type,fn){if(type==='characteristicvaluechanged')this.listeners.delete(fn)},emit(value){for(const fn of [...this.listeners])fn({target:{value}})}};
 function owlSerialFeed(chunk){
  for(const b of chunk)owlSerialBuffer.push(b);
  while(owlSerialBuffer.length>=4){
@@ -393,8 +393,7 @@ function owlSerialFeed(chunk){
   const total=owlSerialBuffer[2]+3;if(total<5||total>64){owlSerialBuffer.shift();continue}
   if(owlSerialBuffer.length<total)return;
   const data=Uint8Array.from(owlSerialBuffer.splice(0,total)),value=new DataView(data.buffer);
-  const ev=new Event('characteristicvaluechanged');Object.defineProperty(ev,'target',{value:{value}});
-  owlSerialNotify.dispatchEvent(ev);
+  owlSerialNotify.emit(value);
  }
 }
 async function owlSerialReadLoop(){
