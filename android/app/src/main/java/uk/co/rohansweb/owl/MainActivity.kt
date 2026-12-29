@@ -283,20 +283,44 @@ class MainActivity : Activity() {
             return
         }
         scanner = adapter.bluetoothLeScanner
-        seen.clear(); scanning = true
-        status.text = "● SEARCHING"; detail.text = "Searching for mBot / Makeblock nearby…"
+        seen.clear(); discovered.clear(); deviceNames.clear(); scanning = true
+        status.text = "● SEARCHING"; detail.text = "Searching for nearby Bluetooth devices…"
         try {
             scanner?.startScan(scanCallback)
             handler.postDelayed({
                 stopScan()
-                if (!connected) { status.text = "● NOT FOUND"; detail.text = "Robot not found. Power it on and retry." }
-            }, 15000)
+                if (!connected) {
+                    status.text = if (discovered.isEmpty()) "● NOT FOUND" else "● SELECT ROBOT"
+                    if (discovered.isEmpty()) detail.text = "No Bluetooth devices found. Turn the robot on, move closer and retry."
+                    else showDevicePicker()
+                }
+            }, 12000)
         } catch (_: SecurityException) { scanning = false; detail.text = "Bluetooth permission was denied." }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == 42 && resultCode == RESULT_OK) connectFlow()
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun showDevicePicker() {
+        if (discovered.isEmpty()) return
+        val devices = discovered.values.toList()
+        val labels = devices.map { device ->
+            val name = deviceNames[device.address] ?: "Bluetooth device"
+            name + "  •  " + device.address
+        }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("CHOOSE YOUR ROBOT")
+            .setMessage("Select the Bluetooth device used by your robot.")
+            .setItems(labels) { _, which -> connect(devices[which]) }
+            .setNegativeButton("CANCEL") { _, _ ->
+                status.text = "● OFFLINE"
+                detail.text = "No device selected. Tap connect to scan again."
+            }
+            .setNeutralButton("SCAN AGAIN") { _, _ -> connectFlow() }
+            .show()
     }
 
     @SuppressLint("MissingPermission")
