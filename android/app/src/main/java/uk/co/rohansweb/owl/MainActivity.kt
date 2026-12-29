@@ -74,14 +74,10 @@ class MainActivity : Activity() {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
             val d = result.device
             val name = try { d.name ?: result.scanRecord?.deviceName ?: "" } catch (_: SecurityException) { "" }
+            discovered[d.address] = d
+            deviceNames[d.address] = if (name.isBlank()) "Unnamed Bluetooth device" else name
             if (seen.add(d.address)) {
-                discovered[d.address] = d
-                deviceNames[d.address] = if (name.isBlank()) "Unnamed Bluetooth device" else name
-                runOnUiThread { detail.text = "Found " + discovered.size + " Bluetooth device(s)…" }
-                if (name.contains("mbot", true) || name.contains("makeblock", true) || name.contains("mcore", true)) {
-                    stopScan()
-                    connect(d)
-                }
+                runOnUiThread { detail.text = "Found " + discovered.size + " Bluetooth device(s). Keep scanning…" }
             }
         }
         override fun onScanFailed(code: Int) {
@@ -168,12 +164,12 @@ class MainActivity : Activity() {
 
         page.addView(text("ROBOT CONNECTION", 11f, muted, true).apply { setPadding(dp(2), dp(2), 0, dp(8)) })
         connectButton = Button(this).apply {
-            text = "CONNECT TO mBOT"; isAllCaps = false; textSize = 14f
+            text = "SCAN FOR DEVICES"; isAllCaps = false; textSize = 14f
             setTextColor(Color.rgb(5, 22, 15)); background = rounded(green, 16)
             setOnClickListener { connectFlow() }
         }
         page.addView(connectButton, LinearLayout.LayoutParams(-1, dp(54)).apply { bottomMargin = dp(5) })
-        detail = text("Tap connect to allow Nearby devices and find your robot.", 11f, muted).apply {
+        detail = text("Scan for nearby Bluetooth devices, then tap your robot in the list.", 11f, muted).apply {
             gravity = Gravity.CENTER; setPadding(dp(8), dp(5), dp(8), dp(14))
         }
         page.addView(detail)
@@ -290,7 +286,7 @@ class MainActivity : Activity() {
             handler.postDelayed({
                 stopScan()
                 if (!connected) {
-                    status.text = if (discovered.isEmpty()) "● NOT FOUND" else "● SELECT ROBOT"
+                    status.text = if (discovered.isEmpty()) "● NOT FOUND" else "● CHOOSE DEVICE"
                     if (discovered.isEmpty()) detail.text = "No Bluetooth devices found. Turn the robot on, move closer and retry."
                     else showDevicePicker()
                 }
@@ -309,12 +305,15 @@ class MainActivity : Activity() {
         val devices = discovered.values.toList()
         val labels = devices.map { device ->
             val name = deviceNames[device.address] ?: "Bluetooth device"
-            name + "  •  " + device.address
+            "${name}\n${device.address}"
         }.toTypedArray()
         AlertDialog.Builder(this)
-            .setTitle("CHOOSE YOUR ROBOT")
-            .setMessage("Select the Bluetooth device used by your robot.")
-            .setItems(labels) { _, which -> connect(devices[which]) }
+            .setTitle("BLUETOOTH DEVICES  •  ${devices.size} FOUND")
+            .setMessage("Tap the device you want OWL to connect to.")
+            .setItems(labels) { _, which ->
+                detail.text = "Connecting to " + (deviceNames[devices[which].address] ?: "selected device") + "…"
+                connect(devices[which])
+            }
             .setNegativeButton("CANCEL") { _, _ ->
                 status.text = "● OFFLINE"
                 detail.text = "No device selected. Tap connect to scan again."
@@ -585,7 +584,7 @@ class MainActivity : Activity() {
     }
 
     private fun refreshUi() {
-        if (::connectButton.isInitialized) connectButton.text = if (connected) "DISCONNECT ROBOT" else "CONNECT TO mBOT"
+        if (::connectButton.isInitialized) connectButton.text = if (connected) "DISCONNECT ROBOT" else "SCAN FOR DEVICES"
         if (::exploreButton.isInitialized) exploreButton.isEnabled = connected
         if (::stopButton.isInitialized) stopButton.isEnabled = connected
     }
@@ -595,7 +594,7 @@ class MainActivity : Activity() {
         try { gatt?.disconnect(); gatt?.close() } catch (_: Exception) {}
         gatt = null; writeChar = null; connected = false; exploring = false
         if (::status.isInitialized) {
-            status.text = "● OFFLINE"; detail.text = "Tap connect to find your robot."
+            status.text = "● OFFLINE"; detail.text = "Tap scan to show all nearby Bluetooth devices."
             distanceView.text = "—"; obstacleView.text = "WAITING FOR SENSOR DATA"
             obstacleView.setTextColor(Color.rgb(148, 164, 177)); sensorBar.progress = 0
             exploreButton.text = "START EXPLORE MODE"; refreshUi()
