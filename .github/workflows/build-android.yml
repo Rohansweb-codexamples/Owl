@@ -19,6 +19,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Prepare OWL photo icon
+        run: |
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          cp 1000008703-Photoroom.png android/app/src/main/res/drawable-nodpi/owl_photoroom.png
       - name: Build debug APK
         run: gradle -p android :app:assembleDebug
       - name: Upload APK
