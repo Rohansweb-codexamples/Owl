@@ -113,7 +113,15 @@ class MainActivity : ComponentActivity() {
    override fun onConnectionStateChange(g:BluetoothGatt,s:Int,state:Int){if(state==BluetoothProfile.STATE_CONNECTED)g.discoverServices()else if(state==BluetoothProfile.STATE_DISCONNECTED)runOnUiThread{connected=false;writeChar=null;status.text="Disconnected";updateUi()}}
    override fun onServicesDiscovered(g:BluetoothGatt,s:Int){
     val service=g.getService(serviceId);writeChar=service?.getCharacteristic(writeId)
-    if(writeChar!=null)runOnUiThread{connected=true;status.text="Connected to mBot";detail.text="Ready. Sensor polling is active.";updateUi();readDistance();handler.post(sensorLoop)}
+    if(writeChar!=null){
+     val n=service?.getCharacteristic(notifyId)
+     if(n!=null){
+      g.setCharacteristicNotification(n,true)
+      val descriptor=n.getDescriptor(UUID.fromString("00002902-0000-1000-8000-00805f9b34fb"))
+      if(descriptor!=null){descriptor.value=BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE;g.writeDescriptor(descriptor)}
+     }
+     runOnUiThread{connected=true;status.text="Connected to mBot";detail.text="Ready. Sensor polling is active.";updateUi();readDistance();handler.post(sensorLoop)}
+    }
     else runOnUiThread{status.text="mBot BLE service not found";detail.text="The device did not expose the expected mBot service."}
    }
    override fun onCharacteristicChanged(g:BluetoothGatt,c:BluetoothGattCharacteristic){parseSensor(c.value)}
