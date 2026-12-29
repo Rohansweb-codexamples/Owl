@@ -13,13 +13,12 @@ import android.os.Looper
 import android.view.Gravity
 import android.view.MotionEvent
 import android.widget.*
-import androidx.activity.ComponentActivity
-import androidx.core.app.ActivityCompat
+import android.app.Activity
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.UUID
 
-class MainActivity : ComponentActivity() {
+class MainActivity : Activity() {
  private val serviceId=UUID.fromString("0000ffe1-0000-1000-8000-00805f9b34fb")
  private val writeId=UUID.fromString("0000ffe3-0000-1000-8000-00805f9b34fb")
  private val notifyId=UUID.fromString("0000ffe2-0000-1000-8000-00805f9b34fb")
@@ -95,8 +94,8 @@ class MainActivity : ComponentActivity() {
  }
  private fun hasPermissions():Boolean{
   val wanted=if(Build.VERSION.SDK_INT>=31)arrayOf(Manifest.permission.BLUETOOTH_SCAN,Manifest.permission.BLUETOOTH_CONNECT)else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
-  val missing=wanted.filter{ActivityCompat.checkSelfPermission(this,it)!=PackageManager.PERMISSION_GRANTED}
-  if(missing.isNotEmpty()){ActivityCompat.requestPermissions(this,missing.toTypedArray(),41);return false};return true
+  val missing=wanted.filter{checkSelfPermission(it)!=PackageManager.PERMISSION_GRANTED}
+  if(missing.isNotEmpty()){requestPermissions(missing.toTypedArray(),41);return false};return true
  }
  private fun connectFlow(){
   if(connected){disconnect();return};if(!hasPermissions()){detail.text="Allow Nearby devices / Bluetooth permissions, then tap Connect again.";return}
