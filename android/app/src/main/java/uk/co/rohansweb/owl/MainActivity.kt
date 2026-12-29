@@ -55,6 +55,9 @@ class MainActivity : Activity() {
     private var nextId = 1
     private var turns = 0
     private var phoneMode = false
+    private var themeChoice = 0
+    private var obstacleLimit = 12
+    private var alertsEnabled = true
     private var updateInProgress = false
     private var tone: ToneGenerator? = null
     private lateinit var status: TextView
@@ -91,7 +94,11 @@ class MainActivity : Activity() {
         window.navigationBarColor = Color.rgb(8, 13, 19)
         window.decorView.systemUiVisibility = 0
         tone = ToneGenerator(AudioManager.STREAM_ALARM, 85)
-        phoneMode = getSharedPreferences("owl", MODE_PRIVATE).getBoolean("phone_mode", false)
+        val prefs = getSharedPreferences("owl", MODE_PRIVATE)
+        phoneMode = prefs.getBoolean("phone_mode", false)
+        themeChoice = prefs.getInt("theme", 0).coerceIn(0, 3)
+        obstacleLimit = prefs.getInt("obstacle_limit", 12).coerceIn(3, 50)
+        alertsEnabled = prefs.getBoolean("alerts_enabled", true)
         applyPhoneMode()
         buildUi()
         refreshUi()
@@ -111,13 +118,22 @@ class MainActivity : Activity() {
         }
 
     private fun buildUi() {
-        val bg = Color.rgb(8, 13, 19)
-        val panel = Color.rgb(19, 28, 38)
-        val green = Color.rgb(42, 220, 133)
-        val muted = Color.rgb(148, 164, 177)
+        val palettes = arrayOf(
+            intArrayOf(Color.rgb(7, 13, 24), Color.rgb(15, 28, 48), Color.rgb(28, 42, 61), Color.rgb(73, 151, 255)),
+            intArrayOf(Color.rgb(8, 13, 19), Color.rgb(16, 31, 43), Color.rgb(27, 45, 59), Color.rgb(42, 220, 133)),
+            intArrayOf(Color.rgb(25, 10, 24), Color.rgb(48, 20, 44), Color.rgb(65, 31, 56), Color.rgb(255, 117, 91)),
+            intArrayOf(Color.rgb(16, 10, 31), Color.rgb(33, 22, 59), Color.rgb(48, 35, 77), Color.rgb(180, 130, 255))
+        )
+        val palette = palettes[themeChoice]
+        val bg = palette[0]
+        val panel = palette[2]
+        val green = palette[3]
+        val muted = Color.rgb(169, 184, 202)
         val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setBackgroundColor(bg)
-            setPadding(dp(18), dp(14), dp(18), dp(18))
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(palette[0], palette[1], palette[0]))
+            setPadding(dp(18), dp(18), dp(18), dp(22))
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
         }
         val scroll = ScrollView(this).apply { clipToPadding = false }
         val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -142,7 +158,7 @@ class MainActivity : Activity() {
 
         val sensorCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(16))
-            background = rounded(panel, 24, Color.rgb(39, 57, 69))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(palette[2], palette[1])).apply { cornerRadius = dp(28).toFloat(); setStroke(dp(1), Color.argb(95, green.red(), green.green(), green.blue())) }
         }
         val sensorHead = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         sensorHead.addView(text("LIVE TRACKING", 13f, muted, true), LinearLayout.LayoutParams(0, -2, 1f))
@@ -182,7 +198,7 @@ class MainActivity : Activity() {
         page.addView(pad, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
 
         val speedPanel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(12), dp(16), dp(12)); background = rounded(panel, 18)
+            orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(12), dp(16), dp(12)); background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(palette[2], palette[1])).apply { cornerRadius = dp(24).toFloat() }
         }
         val speedRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         speedRow.addView(text("MOTOR SPEED", 11f, muted, true), LinearLayout.LayoutParams(0, -2, 1f))
@@ -217,11 +233,12 @@ class MainActivity : Activity() {
             text = "DISCONNECT"; isAllCaps = false; setTextColor(muted); background = rounded(panel, 16)
             setOnClickListener { disconnect() }
         }, LinearLayout.LayoutParams(-1, dp(48)))
-        page.addView(text("Obstacle alarm activates at 12 cm. Keep the robot in sight. Sensor tracking remains visible while you drive.", 10f, muted).apply {
+        page.addView(text("Obstacle alert threshold: $obstacleLimit cm. Keep the robot in sight. Tracking stays visible while you drive.", 10f, muted).apply {
             gravity = Gravity.CENTER; setPadding(dp(10), dp(16), dp(10), dp(6))
         })
         scroll.addView(page)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, -1))
+        val contentWidth = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt().let { (it - 36).coerceAtMost(820) }
+        root.addView(scroll, LinearLayout.LayoutParams(dp(contentWidth), -1))
         setContentView(root)
     }
 
@@ -381,7 +398,7 @@ class MainActivity : Activity() {
                 distance = value
                 distanceView.text = String.format("%.1f", value)
                 sensorBar.progress = (value.coerceIn(0f, 100f)).toInt()
-                if (value <= 12f) {
+                if (value <= obstacleLimit.toFloat()) {
                     obstacleView.text = "OBSTACLE AHEAD  •  ALARM ACTIVE"
                     obstacleView.setTextColor(Color.rgb(255, 92, 98))
                     startAlarm()
@@ -397,7 +414,7 @@ class MainActivity : Activity() {
     }
 
     private fun startAlarm() {
-        if (alarmActive) return
+        if (!alertsEnabled || alarmActive) return
         alarmActive = true
         try { tone?.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 700) } catch (_: Exception) {}
         handler.postDelayed(alarmLoop, 1000)
@@ -436,7 +453,7 @@ class MainActivity : Activity() {
     }
     private fun drive(dir: Int, turn: Int) {
         if (!connected) { detail.text = "Connect to the robot first."; return }
-        if (distance in 0f..12f && dir > 0) { motors(0, 0); detail.text = "Obstacle ahead. Forward movement blocked."; return }
+        if (distance in 0f..obstacleLimit.toFloat() && dir > 0) { motors(0, 0); detail.text = "Obstacle ahead. Forward movement blocked."; return }
         val p = speed
         val pair = when {
             dir == 1 && turn == 0 -> -p to p
@@ -481,32 +498,74 @@ class MainActivity : Activity() {
     }
 
     private fun showSettings() {
+        val prefs = getSharedPreferences("owl", MODE_PRIVATE)
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(22), dp(12), dp(22), dp(8))
+            setPadding(dp(22), dp(8), dp(22), dp(8))
         }
-        layout.addView(text("PHONE MODE", 14f, Color.WHITE, true))
-        layout.addView(text("Use a portrait-first layout with the tracker at the top and touch controls underneath.", 12f, Color.LTGRAY).apply {
-            setPadding(0, dp(5), 0, dp(12))
-        })
         val phoneSwitch = Switch(this).apply {
-            text = "Enable phone mode"
+            text = "Phone layout"
             setTextColor(Color.WHITE)
             isChecked = phoneMode
         }
         layout.addView(phoneSwitch)
         phoneSwitch.setOnCheckedChangeListener { _, checked ->
             phoneMode = checked
-            getSharedPreferences("owl", MODE_PRIVATE).edit().putBoolean("phone_mode", checked).apply()
+            prefs.edit().putBoolean("phone_mode", checked).apply()
             applyPhoneMode()
             buildUi()
             refreshUi()
         }
+        layout.addView(text("APP THEME", 12f, Color.LTGRAY, true).apply { setPadding(0, dp(18), 0, dp(7)) })
+        val themeNames = arrayOf("Android 13 · Ocean", "Emerald", "Sunset", "Violet")
+        val themeSpinner = Spinner(this).apply {
+            adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, themeNames)
+            setSelection(themeChoice)
+        }
+        layout.addView(themeSpinner)
+        themeSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (position != themeChoice) {
+                    themeChoice = position
+                    prefs.edit().putInt("theme", position).apply()
+                    buildUi()
+                    refreshUi()
+                }
+            }
+        }
+        layout.addView(text("OBSTACLE ALERT DISTANCE · $obstacleLimit CM", 12f, Color.LTGRAY, true).apply { setPadding(0, dp(18), 0, 0) })
+        val threshold = SeekBar(this).apply {
+            max = 47
+            progress = obstacleLimit - 3
+        }
+        layout.addView(threshold)
+        threshold.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar?, value: Int, fromUser: Boolean) {
+                obstacleLimit = value + 3
+                (layout.getChildAt(3) as TextView).text = "OBSTACLE ALERT DISTANCE · $obstacleLimit CM"
+                prefs.edit().putInt("obstacle_limit", obstacleLimit).apply()
+            }
+            override fun onStartTrackingTouch(bar: SeekBar?) {}
+            override fun onStopTrackingTouch(bar: SeekBar?) {}
+        })
+        val alertSwitch = Switch(this).apply {
+            text = "Sound obstacle alerts"
+            setTextColor(Color.WHITE)
+            isChecked = alertsEnabled
+        }
+        layout.addView(alertSwitch)
+        alertSwitch.setOnCheckedChangeListener { _, checked ->
+            alertsEnabled = checked
+            prefs.edit().putBoolean("alerts_enabled", checked).apply()
+            if (!checked) stopAlarm()
+        }
+        layout.addView(text("Updates install over your current OWL app and keep its saved settings.", 11f, Color.LTGRAY).apply { setPadding(0, dp(16), 0, 0) })
         AlertDialog.Builder(this)
             .setTitle("OWL SETTINGS")
-            .setView(layout)
+            .setView(ScrollView(this).apply { addView(layout) })
             .setPositiveButton("CHECK FOR UPDATES") { _, _ -> checkForUpdates() }
-            .setNegativeButton("CLOSE", null)
+            .setNegativeButton("DONE", null)
             .show()
     }
 
