@@ -154,12 +154,14 @@ body.obstacle-warning{animation:wholeRedPulse .48s ease-in-out infinite alternat
 .setup-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;text-align:left}.setup-footer span{font-size:11px;color:#c8c2bd}.setup-footer button{background:linear-gradient(135deg,#4ade80,#15803d);color:#052e16;border:0;border-radius:12px;padding:13px 17px;font-weight:950;white-space:nowrap}
 .live-grid{width:min(100%,440px);margin:auto;flex:0 1 auto}.game-live{gap:8px}.game-live .game-distance{margin-top:0}.grid-legend{margin:0;font-size:9px}
 @media(max-width:760px){.setup-card{padding:14px}.escape-grid{gap:3px;padding:5px;width:min(100%,min(72vw,42vh))}.setup-footer{align-items:stretch;flex-direction:column}.setup-footer button{width:100%}.game-live .live-grid{width:min(100%,min(65vw,30vh))}}
-n:absolute;color:#a7c7ae;font-size:12px;font-weight:900;letter-spacing:.12em}.robot-green{background:linear-gradient(145deg,#86efac,#16a34a)!important;box-shadow:0 0 32px #22c55e!important;color:#052e16!important}@media(max-width:600px){}.robotIndicator:before{content:"";width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 10px #ef4444}.robotIndicator.green{background:#14532d;color:#bbf7d0}.robotIndicator.green:before{background:#4ade80;box-shadow:0 0 12px #4ade80}</style></head><body>
+n:absolute;color:#a7c7ae;font-size:12px;font-weight:900;letter-spacing:.12em}.robot-green{background:linear-gradient(145deg,#86efac,#16a34a)!important;box-shadow:0 0 32px #22c55e!important;color:#052e16!important}@media(max-width:600px){}.robotIndicator:before{content:"";width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 10px #ef4444}.robotIndicator.green{background:#14532d;color:#bbf7d0}.robotIndicator.green:before{background:#4ade80;box-shadow:0 0 12px #4ade80}
+:root{--orange:#fb923c;--orange2:#ea580c}body{background:radial-gradient(ellipse at 12% 0%,#f9731626,transparent 42%),radial-gradient(ellipse at 95% 100%,#ea580c22,transparent 38%),#090d14}.logo{background:linear-gradient(145deg,#fed7aa,#f97316);color:#431407;box-shadow:0 8px 25px #f9731644}.connect{background:linear-gradient(135deg,#fdba74,#ea580c);color:#431407}.card,.mode-window,.mode-panel-inner{border-radius:26px}.pad button{border-radius:27px;background:linear-gradient(145deg,#273449,#111827);border-color:#475569;box-shadow:0 5px 0 #050914}.pad button:active,.pad button.active{background:linear-gradient(145deg,#fdba74,#ea580c);color:#431407}.metric{border-radius:20px}.cable-connect{background:linear-gradient(135deg,#fed7aa,#f97316);color:#431407;border:0;border-radius:13px;padding:10px 13px;font-weight:850;font-size:12px}@media(max-width:650px){.cable-connect{padding:8px 9px;font-size:10px}}
+</style></head><body>
 
 <div class="mode-overlay" id="modeOverlay"><div class="mode-window"><div class="mode-head"><div><h2>OWL CONTROL</h2><p>Choose a control layout.</p></div><div class="logo">O</div></div><div class="mode-grid"><button class="mode-tile" data-mode="full"><div class="mode-icon" aria-hidden="true">01</div><strong>Full control panel</strong><span>Complete robot controls, live sensor tracker, speed settings and explore tools.</span></button><button class="mode-tile" data-mode="phone"><div class="mode-icon" aria-hidden="true">02</div><strong>Phone mode</strong><span>Simple remote control and live front-sensor tracker.</span></button></div></div></div>
 <div class="mode-panel" id="codePanel"><div class="mode-panel-inner"><div class="panel-top"><h2>Code your mBot</h2><button data-back>← MODES</button></div><p class="code-hint">Add simple action blocks to make a program. Connect your robot before running. Keep the program short and test in a clear space.</p><div class="code-row"><select id="codeAction"><option value="forward">Move forward</option><option value="backward">Move backward</option><option value="left">Turn left</option><option value="right">Turn right</option><option value="beep">Play beep</option><option value="wait">Wait</option><option value="stop">Stop</option></select><select id="codeDuration"><option value="300">0.3 seconds</option><option value="600" selected>0.6 seconds</option><option value="1000">1 second</option><option value="1500">1.5 seconds</option></select><button id="addCode">＋ ADD BLOCK</button></div><div class="code-list" id="codeList"><div class="code-step">Your program is empty. Add a block above.</div></div><div class="code-actions"><button class="primary" id="runCode"> RUN PROGRAM</button><button id="clearCode">CLEAR</button><button id="stopCode">■ STOP</button></div><p class="code-hint" id="codeStatus">Ready to build.</p></div></div>
 <div class="shell">
-<header><div class="brand"><div class="logo">O</div><div><h1>OWL CONTROL</h1><p>ROBOT NAVIGATION SYSTEM</p></div></div><div class="headright"><div class="status"><i class="dot" id="dot"></i><span id="status">NOT CONNECTED</span></div><button class="connect" id="connect">CONNECT</button><button class="disconnect" id="disconnect" disabled>DISCONNECT</button><button class="disconnect" id="modeMenu">MODES</button><button class="disconnect" id="dualWindow">OPEN TRACKER SCREEN</button><button class="disconnect" id="fullscreen">FULLSCREEN</button></div></header>
+<header><div class="brand"><div class="logo">O</div><div><h1>OWL CONTROL</h1><p>ROBOT NAVIGATION SYSTEM</p></div></div><div class="headright"><div class="status"><i class="dot" id="dot"></i><span id="status">NOT CONNECTED</span></div><button class="connect" id="connect">CONNECT</button><button class="cable-connect" id="cableConnect" type="button">USB CABLE</button><button class="disconnect" id="disconnect" disabled>DISCONNECT</button><button class="disconnect" id="modeMenu">MODES</button><button class="disconnect" id="dualWindow">OPEN TRACKER SCREEN</button><button class="disconnect" id="fullscreen">FULLSCREEN</button></div></header>
 <div class="desk">
 <section class="card drivecard"><div class="cardtitle"><h2>Manual drive</h2><span class="eyebrow">HOLD TO MOVE</span></div><div class="pad">
 <span class="blank"></span><button data-move="forward" aria-label="Forward">↑</button><span class="blank"></span>
@@ -379,4 +381,58 @@ window.addEventListener('blur',()=>{clearInterval(moveTimer);stopMotors();if(exp
 // Suppress the browser context menu and drag ghost on held control buttons.
 document.addEventListener('contextmenu',event=>{if(event.target.closest('button,[role="button"]'))event.preventDefault();});
 document.addEventListener('dragstart',event=>{if(event.target.closest('button,[role="button"]'))event.preventDefault();});
+
+/* USB serial transport for original mBot 1 / mCore */
+let owlSerialPort=null,owlSerialWriter=null,owlSerialReader=null,owlSerialBuffer=[];
+const owlSerialNotify=new EventTarget();
+function owlSerialFeed(chunk){
+ for(const b of chunk)owlSerialBuffer.push(b);
+ while(owlSerialBuffer.length>=4){
+  const start=owlSerialBuffer.indexOf(255);if(start<0){owlSerialBuffer=[];return}
+  if(start>0)owlSerialBuffer.splice(0,start);if(owlSerialBuffer.length<3)return;
+  const total=owlSerialBuffer[2]+3;if(total<5||total>64){owlSerialBuffer.shift();continue}
+  if(owlSerialBuffer.length<total)return;
+  const data=Uint8Array.from(owlSerialBuffer.splice(0,total)),value=new DataView(data.buffer);
+  const ev=new Event('characteristicvaluechanged');Object.defineProperty(ev,'target',{value:{value}});
+  owlSerialNotify.dispatchEvent(ev);
+ }
+}
+async function owlSerialReadLoop(){
+ try{while(owlSerialPort?.readable&&connected){owlSerialReader=owlSerialPort.readable.getReader();try{while(true){const {value,done}=await owlSerialReader.read();if(done)break;if(value)owlSerialFeed(value)}}finally{owlSerialReader.releaseLock();owlSerialReader=null}}}
+ catch(e){if(connected)log('USB serial read stopped: '+e.message)}
+}
+async function connectCable(){
+ unlockImpactAlarm();
+ if($('model').value==='mbot2'){log('USB cable mode currently targets original mBot 1 / mCore.');return}
+ if(!('serial' in navigator)){log('USB cable connection needs Chrome or Edge with Web Serial support on a computer.');return}
+ try{
+  $('cableConnect').disabled=true;status('Choose USB device…');log('Choose the mBot USB serial device.');
+  owlSerialPort=await navigator.serial.requestPort();await owlSerialPort.open({baudRate:115200});
+  owlSerialWriter=owlSerialPort.writable.getWriter();
+  writeChar={writeValue:async data=>{if(!owlSerialWriter)throw Error('USB writer unavailable');await owlSerialWriter.write(data)}};
+  notifyChar=owlSerialNotify;connected=true;device=null;status('USB connected',true);
+  $('connect').disabled=true;$('disconnect').disabled=false;$('explore').disabled=false;$('knockdown').disabled=false;$('scanRoom').disabled=false;
+  $('sensorState').textContent='Checking USB sensor…';$('robotName').textContent='mBot 1 · USB';
+  log('USB serial connected at 115200 baud. Checking ultrasonic sensor.');owlSerialReadLoop();
+  const d=await refreshDistance();
+  if(d===null){$('sensorState').textContent='No sensor reply';log('USB connected, but ultrasonic sensor did not reply. Check sensor port and firmware.')}
+  else{$('sensorState').textContent='Ultrasonic ready';startLiveSensor();log('USB ultrasonic sensor responding: '+d.toFixed(1)+' cm.')}
+ }catch(e){
+  connected=false;writeChar=null;notifyChar=null;try{if(owlSerialPort)await owlSerialPort.close()}catch(_){}
+  owlSerialPort=null;owlSerialWriter=null;$('connect').disabled=false;$('cableConnect').disabled=false;status('Not connected');log('USB connection failed: '+(e?.message||String(e)));
+ }
+}
+async function disconnectCable(){
+ try{await stopMotors()}catch(_){}
+ connected=false;clearInterval(sensorTimer);try{if(owlSerialReader)await owlSerialReader.cancel()}catch(_){}
+ try{if(owlSerialWriter){owlSerialWriter.releaseLock();owlSerialWriter=null}}catch(_){}
+ try{if(owlSerialPort)await owlSerialPort.close()}catch(_){}
+ owlSerialPort=null;owlSerialReader=null;writeChar=null;notifyChar=null;
+ $('connect').disabled=false;$('cableConnect').disabled=false;$('disconnect').disabled=true;$('explore').disabled=true;$('knockdown').disabled=true;$('scanRoom').disabled=true;
+ status('Disconnected');$('sensorState').textContent='Not connected';log('USB cable disconnected.');
+}
+$('cableConnect').addEventListener('click',connectCable);
+const owlOriginalDisconnect=disconnect;
+disconnect=async function(){if(owlSerialPort){await disconnectCable();return}await owlOriginalDisconnect()};
+
 </script></body></html>
