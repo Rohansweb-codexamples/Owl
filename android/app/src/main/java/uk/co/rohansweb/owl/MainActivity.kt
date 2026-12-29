@@ -67,13 +67,21 @@ class MainActivity : Activity() {
     private lateinit var stopButton: Button
     private lateinit var speedLabel: TextView
     private val seen = mutableSetOf<String>()
+    private val discovered = linkedMapOf<String, BluetoothDevice>()
+    private val deviceNames = linkedMapOf<String, String>()
 
     private val scanCallback = object : ScanCallback() {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
             val d = result.device
             val name = try { d.name ?: result.scanRecord?.deviceName ?: "" } catch (_: SecurityException) { "" }
-            if (name.contains("mbot", true) || name.contains("makeblock", true) || name.contains("mcore", true)) {
-                if (seen.add(d.address)) { stopScan(); connect(d) }
+            if (seen.add(d.address)) {
+                discovered[d.address] = d
+                deviceNames[d.address] = if (name.isBlank()) "Unnamed Bluetooth device" else name
+                runOnUiThread { detail.text = "Found " + discovered.size + " Bluetooth device(s)…" }
+                if (name.contains("mbot", true) || name.contains("makeblock", true) || name.contains("mcore", true)) {
+                    stopScan()
+                    connect(d)
+                }
             }
         }
         override fun onScanFailed(code: Int) {
