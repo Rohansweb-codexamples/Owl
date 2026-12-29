@@ -29,6 +29,7 @@ class MainActivity : Activity() {
  private var speed=65
  private var distance=-1f
  private var connected=false
+ private var scanning=false
  private var exploring=false
  private var turns=0
  private var nextId=1
@@ -44,23 +45,23 @@ class MainActivity : Activity() {
   override fun onScanResult(type:Int,result:ScanResult){
    val d=result.device
    val name=try{d.name?:result.scanRecord?.deviceName?: ""}catch(_:SecurityException){""}
-   if(name.isNotBlank()&&(name.contains("mbot",true)||name.contains("makeblock",true)||name.equals("LP",true))&&seen.add(d.address)){
+   if(name.isNotBlank()&&(name.contains("mbot",true)||name.contains("makeblock",true)||name.contains("mcore",true))&&seen.add(d.address)){
     stopScan(); connect(d)
    }
   }
   override fun onScanFailed(code:Int){runOnUiThread{status.text="Bluetooth scan failed ("+code+")"}}
  }
- override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);window.statusBarColor=Color.rgb(117,48,12);window.navigationBarColor=Color.rgb(35,22,17);buildUi();updateUi()}
+ override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);window.statusBarColor=Color.rgb(10,48,35);window.navigationBarColor=Color.rgb(10,48,35);buildUi();updateUi()}
  private fun buildUi(){
-  val root=LinearLayout(this).apply{orientation=1;setPadding(18,16,18,22);setBackgroundColor(Color.rgb(255,239,222))}
+  val root=LinearLayout(this).apply{orientation=1;setPadding(18,16,18,22);setBackgroundColor(Color.rgb(231,247,237))}
   val scroll=ScrollView(this);val page=LinearLayout(this).apply{orientation=1}
-  page.addView(TextView(this).apply{text="OWL\nROBOT CONTROL";textSize=28f;setTextColor(Color.rgb(91,39,13));gravity=Gravity.CENTER;setPadding(8,12,8,16);setTypeface(null,1)})
+  page.addView(TextView(this).apply{text="OWL\nROBOT CONTROL";textSize=28f;setTextColor(Color.rgb(10,48,35));gravity=Gravity.CENTER;setPadding(8,12,8,16);setTypeface(null,1)})
   status=TextView(this).apply{text="Bluetooth not connected";textSize=16f;gravity=Gravity.CENTER;setTextColor(Color.DKGRAY);setPadding(8,12,8,12)}
   page.addView(status)
   connectButton=button("CONNECT TO mBOT"){connectFlow()};page.addView(connectButton,match())
-  detail=TextView(this).apply{text="Bluetooth permission is requested when you tap Connect.";textSize=13f;gravity=Gravity.CENTER;setTextColor(Color.DKGRAY);setPadding(8,8,8,14)};page.addView(detail)
+  detail=TextView(this).apply{text="Tap Connect to request Android Nearby devices permission and scan for your robot.";textSize=13f;gravity=Gravity.CENTER;setTextColor(Color.DKGRAY);setPadding(8,8,8,14)};page.addView(detail)
   val sensor=card();sensor.addView(label("LIVE ULTRASONIC SENSOR"))
-  distanceView=TextView(this).apply{text="— cm";textSize=38f;gravity=Gravity.CENTER;setTextColor(Color.rgb(135,54,10));setPadding(4,12,4,4);setTypeface(null,1)}
+  distanceView=TextView(this).apply{text="— cm";textSize=38f;gravity=Gravity.CENTER;setTextColor(Color.rgb(20,116,74));setPadding(4,12,4,4);setTypeface(null,1)}
   sensor.addView(distanceView);sensor.addView(TextView(this).apply{text="Obstacle protection: stop below 12 cm";gravity=Gravity.CENTER;setTextColor(Color.DKGRAY);setPadding(4,4,4,10)})
   page.addView(sensor,match());page.addView(label("DRIVING CONTROLS"))
   val pad=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER}
@@ -81,8 +82,8 @@ class MainActivity : Activity() {
   scroll.addView(page);root.addView(scroll);setContentView(root)
  }
  private fun card()=LinearLayout(this).apply{orientation=1;setPadding(12,12,12,12);setBackgroundColor(Color.WHITE)}
- private fun label(t:String)=TextView(this).apply{text=t;textSize=15f;setTextColor(Color.rgb(105,49,17));setTypeface(null,1);setPadding(4,16,4,8)}
- private fun button(t:String,action:()->Unit)=Button(this).apply{text=t;textSize=14f;isAllCaps=false;setOnClickListener{action()};setTextColor(Color.WHITE);setBackgroundColor(Color.rgb(207,91,26))}
+ private fun label(t:String)=TextView(this).apply{text=t;textSize=15f;setTextColor(Color.rgb(20,116,74));setTypeface(null,1);setPadding(4,16,4,8)}
+ private fun button(t:String,action:()->Unit)=Button(this).apply{text=t;textSize=14f;isAllCaps=false;setOnClickListener{action()};setTextColor(Color.WHITE);setBackgroundColor(Color.rgb(20,116,74))}
  private fun match()=LinearLayout.LayoutParams(-1,-2).apply{bottomMargin=8}
  private fun controlRow(items:List<Pair<String,()->Unit>>)=LinearLayout(this).apply{
   gravity=Gravity.CENTER
@@ -97,14 +98,19 @@ class MainActivity : Activity() {
   val missing=wanted.filter{checkSelfPermission(it)!=PackageManager.PERMISSION_GRANTED}
   if(missing.isNotEmpty()){requestPermissions(missing.toTypedArray(),41);return false};return true
  }
- private fun connectFlow(){
-  if(connected){disconnect();return};if(!hasPermissions()){detail.text="Allow Nearby devices / Bluetooth permissions, then tap Connect again.";return}
-  val adapter=(getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
-  if(adapter==null||!adapter.isEnabled){status.text="Turn Bluetooth on in Android settings.";return}
-  scanner=adapter.bluetoothLeScanner;seen.clear();status.text="Searching for mBot…";detail.text="Searching nearby. Keep the robot powered on."
-  try{scanner?.startScan(scanCallback);handler.postDelayed({stopScan();if(!connected)detail.text="No mBot found. Move closer and try again."},12000)}catch(_:SecurityException){detail.text="Bluetooth permission was not granted."}
+ override fun onRequestPermissionsResult(requestCode:Int,permissions:Array<out String>,grantResults:IntArray){
+  super.onRequestPermissionsResult(requestCode,permissions,grantResults)
+  if(requestCode==41){if(hasPermissions()){detail.text="Permission granted. Starting scan…";connectFlow()}else{status.text="PERMISSION NEEDED";detail.text="Allow Nearby devices permission in Android Settings, then retry."}}
  }
- @SuppressLint("MissingPermission") private fun stopScan(){try{scanner?.stopScan(scanCallback)}catch(_:Exception){}}
+ private fun connectFlow(){
+  if(connected){disconnect();return};if(!hasPermissions()){detail.text="Android permission request opened. Choose Allow; the scan will start automatically.";return}
+  val adapter=(getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
+  if(adapter==null){status.text="Bluetooth is not supported on this device.";return}
+  if(!adapter.isEnabled){status.text="Turn Bluetooth on to continue.";try{startActivityForResult(android.content.Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE),42)}catch(_:Exception){};return}
+  scanner=adapter.bluetoothLeScanner;seen.clear();status.text="SEARCHING FOR ROBOT";detail.text="Scanning for mBot / Makeblock. Keep the robot powered on.";scanning=true
+  try{scanner?.startScan(scanCallback);handler.postDelayed({stopScan();if(!connected){status.text="ROBOT NOT FOUND";detail.text="No mBot found. Power it on, move closer and retry."}},15000)}catch(_:SecurityException){scanning=false;detail.text="Bluetooth permission was not granted."}
+ }
+ @SuppressLint("MissingPermission") private fun stopScan(){if(!scanning)return;try{scanner?.stopScan(scanCallback)}catch(_:Exception){};scanning=false}
  @SuppressLint("MissingPermission") private fun connect(device:BluetoothDevice){
   stopScan();runOnUiThread{status.text="Connecting to robot…"}
   gatt?.close()
