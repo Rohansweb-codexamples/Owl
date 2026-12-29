@@ -158,7 +158,7 @@ class MainActivity : Activity() {
 
         val sensorCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(16))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(palette[2], palette[1])).apply { cornerRadius = dp(28).toFloat(); setStroke(dp(1), Color.argb(95, green.red(), green.green(), green.blue())) }
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(palette[2], palette[1])).apply { cornerRadius = dp(28).toFloat(); setStroke(dp(1), Color.argb(95, Color.red(green), Color.green(green), Color.blue(green))) }
         }
         val sensorHead = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         sensorHead.addView(text("LIVE TRACKING", 13f, muted, true), LinearLayout.LayoutParams(0, -2, 1f))
